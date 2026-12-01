@@ -1,7 +1,7 @@
 # O'qituvchi Uchun Metodik Qo'llanma (Teacher Reading Guide)
 
-**Dars:** 30-dars · Agentik Veb-Brauzing va Headless Avtomatlashtirish  
-**Kohorta:** 10–11-sinf (Senior AI & Enterprise Kiberxavfsizlik Track)  
+**Dars:** 35-dars · Salon UX: Reyting, Izohlar, Chegirma va Chat  
+**Kohorta:** 7–8-sinf (Game Dev, Interaktiv Veb & FUT Creator Track)  
 **Hafta:** 12-hafta  
 **Davomiyligi:** 80 daqiqa (Juftlik blok (2 x 40 min))  
 

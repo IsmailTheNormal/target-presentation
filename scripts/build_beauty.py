@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""1-dekabr 2026 · Barbershop & Beauty recommendation/booking platform — 4 kohorta."""
+import os, sys, html
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ROOT)
+from build_lesson import compile_lesson  # noqa: E402
+
+
+def tri(*a):
+    if len(a) == 3:
+        uz, ru, en = a
+    elif len(a) == 2:
+        uz, en = a; ru = en
+    else:
+        uz = ru = en = a[0]
+    return {"uz": uz, "ru": ru, "en": en}
+
+
+def e(x):
+    return html.escape(x, quote=True)
+
+
+def P(uz, ru, en):
+    return f'<p class="lede" data-ru="{e(ru)}" data-en="{e(en)}">{e(uz)}</p>'
+
+
+def CODE(src):
+    return '<pre class="code-block" style="margin-top:14px;"><code>' + e(src) + '</code></pre>'
+
+
+def S(phase, eyebrow, title, lede, body):
+    return {"phase": phase, "eyebrow": tri(*eyebrow), "title": tri(*title),
+            "lede": tri(*lede), "body": body}
+
+
+def HW(pit_t, pit_d, pit_c, sol_t, sol_d, sol_c, blitz, bridge):
+    return {"pitfall": {"title": tri(*pit_t), "desc": tri(*pit_d), "code": pit_c},
+            "solution": {"title": tri(*sol_t), "desc": tri(*sol_d), "code": sol_c},
+            "blitz": tri(*blitz), "bridge": tri(*bridge)}
+
+
+def Q(q, opts, rev):
+    return {"question": tri(*q),
+            "options": [{"uz": o[0], "ru": o[1], "en": o[2], "correct": o[3]} for o in opts],
+            "reveal": tri(*rev)}
+
+
+def PRAC(title, task, steps):
+    return {"title": tri(*title), "task": tri(*task), "steps": steps}
+
+
+def HW3(a, b, c):
+    return {"tier1": tri(*a), "tier2": tri(*b), "tier3": tri(*c)}
+
+
+APP = '../../../projects/barbershop/index.html'
+SPECS = []
+
+# ---------------- 10–11: RECOMMENDER ENGINE ----------------
+SPECS.append({
+    "cohort": "10-11-sinf", "week": 12, "lesson_no": 30, "duration": 80,
+    "slug": "30-dars-tavsiya-dvigateli-va-reyting-algoritmi",
+    "title": tri("Tavsiya Dvigateli: Reyting, Masofa va Narx bo‘yicha Ranking",
+                 "Движок рекомендаций: рейтинг, расстояние и цена",
+                 "Recommendation Engine: Rating, Distance and Price Ranking"),
+    "lede": tri("Barbershop va salonlar uchun tavsiya tizimi: vaznli scoring, mock ma’lumot va baholash.",
+                "Система рекомендаций для барбершопов: взвешенный scoring, mock-данные и оценка.",
+                "A recommender for barbershops: weighted scoring, mock data and evaluation."),
+    "hw_review": HW(
+        ("Xato: faqat reyting bo‘yicha tartiblash", "Ошибка: сортировка только по рейтингу", "Pitfall: sorting by rating alone"),
+        ("Barcha 5 yulduzli salonlar tepada — yaqin va arzon muassasalar ko‘rinmaydi.",
+         "Все пятизвёздочные салоны сверху — близкие и дешёвые не видны.",
+         "All five-star shops on top — nearby, affordable ones get hidden."),
+        "// ❌ list.sort((a,b) => b.rating - a.rating)",
+        ("Oltin yechim: vaznli scoring", "Золотой стандарт: взвешенный scoring", "Golden standard: weighted scoring"),
+        ("Reyting 0.5 + yaqinlik 0.3 + arzonlik 0.2 — bitta formula.",
+         "Рейтинг 0.5 + близость 0.3 + цена 0.2 — одна формула.",
+         "Rating 0.5 + proximity 0.3 + price 0.2 — one formula."),
+        "score = rating*0.5*20 + (10-dist)*0.3*10 + (30-price)*0.2*5",
+        ("Nega bitta metrika yetarli emas?", "Почему одной метрики мало?", "Why is one metric not enough?"),
+        ("Bugun shu formulani ishchi ilovada sinaymiz.", "Сегодня проверим формулу в рабочем приложении.", "Today we test the formula in the live app.")),
+    "slides": [
+        S("Muammo|Проблема|Problem", ("PRODUCT CASE", "PRODUCT CASE"),
+          ("Foydalanuvchi uchun qaysi salon eng yaxshi?", "Какой салон лучше для пользователя?", "Which salon is best for the user?"),
+          ("Masofa, narx va reyting bir-biriga qarama-qarshi bo‘lishi mumkin.",
+           "Расстояние, цена и рейтинг могут противоречить друг другу.",
+           "Distance, price and rating can conflict."),
+          P("Faqat 'eng yuqori reyting' degan javob noto‘g‘ri — kerakli salon uzoqda bo‘lishi mumkin.",
+            "«Самый высокий рейтинг» — не всегда верный ответ: салон может быть далеко.",
+            "\"Highest rating\" is not always right — the shop may be far away.")),
+        S("Formula|Формула|Formula", ("WEIGHTED SCORE", "WEIGHTED SCORE"),
+          ("Vaznli scoring formulasi", "Формула взвешенного scoring", "Weighted scoring formula"),
+          ("Har metrika 0..1 ga normallashtirilib, vazn bilan ko‘paytiriladi.",
+           "Каждая метрика нормализуется 0..1 и умножается на вес.",
+           "Each metric is normalised to 0..1 and multiplied by a weight."),
+          CODE("score = 0.5 * rating/5 + 0.3 * (1-dist/10) + 0.2 * (1-price/30)\n// 10 ballik ko'rinish: score * 10")),
+        S("Mock|Mock|Mock", ("TEST DATA", "TEST DATA"),
+          ("10 ta salonlik mock ma’lumot", "10 салонов в mock-данных", "10 salons of mock data"),
+          ("Har salon: nomi, tumani, koordinata, reyting, narx, xizmatlar.",
+           "Каждый салон: имя, район, координаты, рейтинг, цена, услуги.",
+           "Each salon: name, district, coordinates, rating, price, services."),
+          CODE("{ id:1, name:'Target Barbershop', rating:4.9,\n  price:12, dist:1.2, lat:41.337, lng:69.284,\n  services:['Soch olishtirish','Soqol'] }")),
+        S("Filtr|Фильтр|Filter", ("QUERY PIPELINE", "QUERY PIPELINE"),
+          ("Qidiruv va toifa filtri", "Поиск и фильтр по категории", "Search and category filter"),
+          ("filter() → sort() → render(): uch bosqichli konveyer.",
+           "filter() → sort() → render(): трёхэтапный конвейер.",
+           "filter() → sort() → render(): a three-stage pipeline."),
+          CODE("list = SALONS.filter(s =>\n  (cat==='all' || s.cat===cat) &&\n  s.name.toLowerCase().includes(query)\n).sort((a,b)=>score(b)-score(a));")),
+        S("Evals|Evals|Evals", ("QUALITY", "QUALITY"),
+          ("Tavsiya sifatini qanday o‘lchash?", "Как измерить качество рекомендаций?", "How do we measure recommendation quality?"),
+          ("Top-3 ichida foydalanuvchi tanlagan salon bormi? — Precision@3.",
+           "Есть ли выбранный салон в топ-3? — Precision@3.",
+           "Is the chosen salon in the top 3? — Precision@3."),
+          P("Cold start: yangi foydalanuvchida tarix yo‘q — demografik va joylashuvga tayanish.",
+            "Cold start: у нового пользователя нет истории — опираемся на геолокацию.",
+            "Cold start: no history for a new user — rely on location.")),
+        S("Xavf|Риск|Risk", ("ETHICS", "ETHICS"),
+          ("Reyting va narx manipulyatsiyasi", "Манипуляция рейтингом и ценой", "Rating and price manipulation"),
+          ("Soxta izohlar va 'eng arzon' reklamasi tavsiyani buzadi.",
+           "Фейковые отзывы и реклама дешёвого салона портят рекомендацию.",
+           "Fake reviews and 'cheapest' ads corrupt recommendations."),
+          P("Izohlarni tasdiqlash, narxning haqiqiyligini tekshirish va foydalanuvchi nazorati.",
+            "Подтверждение отзывов, проверка цен и контроль пользователя.",
+            "Verify reviews, validate prices and keep user control.")),
+        S("Arena|Арена|Arena", ("LAB", "LAB"),
+          ("O‘z scoring formulangni sinab ko‘r", "Протестируй свою формулу", "Test your own scoring formula"),
+          ("Ilovadagi sort menyusida 4 xil tartiblashni solishtir.",
+           "Сравни 4 режима сортировки в приложении.",
+           "Compare 4 sort modes in the app."),
+          P("Ilova: " + APP + " — PROMO kodi BEAUTY10, xarita, navbat va izohlar.",
+            "Приложение: " + APP + " — промокод BEAUTY10, карта, очередь и отзывы.",
+            "App: " + APP + " — promo BEAUTY10, map, queue and reviews.")),
+    ],
+    "quiz": Q(("Reyting og‘irligi 0.5 bo‘lsa, 3 ta metrikadan qaysi eng muhim?",
+               "Если вес рейтинга 0.5, какая метрика главнее?", "If rating weight is 0.5, which metric matters most?"),
+              [("Masofa", "Расстояние", "Distance", False),
+               ("Reyting", "Рейтинг", "Rating", True),
+               ("Narx", "Цена", "Price", False)],
+              ("To‘g‘ri: 0.5 > 0.3 va 0.2 — reyting eng katta vaznga ega.",
+               "Верно: 0.5 > 0.3 и 0.2 — рейтинг имеет наибольший вес.",
+               "Correct: 0.5 > 0.3 and 0.2 — rating has the largest weight.")),
+    "practice": PRAC(("Recommendation Lab", "Лаборатория рекомендаций", "Recommendation Lab"),
+                     ("Scoring formulasini ilovada sinab natijani taqqoslash.",
+                      "Протестируй формулу в приложении и сравни результаты.",
+                      "Test the formula in the app and compare results."),
+                     ["Normalisation", "Weights", "filter + sort", "Precision@3"]),
+    "homework": HW3(("Vaznli scoring formulasini takrorlash.", "Воспроизвести формулу scoring.", "Reproduce the scoring formula."),
+                    ("O‘z vaznlaringiz bilan yangi sort qo‘shing.", "Добавить сортировку с вашими весами.", "Add a sort mode with your own weights."),
+                    ("Soxta izoh va narx manipulyatsiyasiga qarshi himoya yozing.", "Защита от фейковых отзывов.", "Guard against fake reviews and price manipulation.")),
+})
+
+# ---------------- 9: MAP + QUEUE + RESERVATION ----------------
+SPECS.append({
+    "cohort": "9-sinf", "week": 12, "lesson_no": 35, "duration": 80,
+    "slug": "35-dars-xarita-navbat-va-buyurtma-holati",
+    "title": tri("Xarita, Navbat va Buyurtma Holati: Rezervatsiya Mantiqi",
+                 "Карта, очередь и состояние записи: логика бронирования",
+                 "Map, Queue and Booking State: Reservation Logic"),
+    "lede": tri("Koordinatalar, xarita markerlari, navbat va buyurtmani bekor qilish — to‘liq holat mashinasi.",
+                "Координаты, маркеры карты, очередь и отмена записи — конечный автомат.",
+                "Coordinates, map markers, queue and cancellation — a state machine."),
+    "hw_review": HW(
+        ("Xato: buyurtma faqat ekranda ko‘rinadi", "Ошибка: запись только на экране", "Pitfall: booking only on screen"),
+        ("Sahifa yangilanganda buyurtma yo‘qoladi — state saqlanmagan.",
+         "После обновления страницы запись исчезает — state не сохранён.",
+         "After reload the booking vanishes — state wasn't persisted."),
+        "// ❌ let booking = {...} // faqat xotirada",
+        ("Oltin yechim: LocalStorage + render", "Золотой стандарт: LocalStorage + render", "Golden standard: LocalStorage + render"),
+        ("Har o‘zgarishdan keyin state yoziladi va DOM qayta chiziladi.",
+         "После каждого изменения state сохраняется и DOM перерисовывается.",
+         "Every change writes state and re-renders the DOM."),
+        "localStorage.setItem(KEY, JSON.stringify(state)); renderBooking();",
+        ("Buyurtma holatlarini nomlang?", "Назови состояния записи?", "Name the booking states?"),
+        ("Bugun map + queue + cancel tizimini quraymiz.", "Сегодня строим карту, очередь и отмену.", "Today we build map, queue and cancellation.")),
+    "slides": [
+        S("Xarita|Карта|Map", ("LEAFLET / OSM", "LEAFLET / OSM"),
+          ("Haqiqiy xaritada koordinatalar", "Координаты на реальной карте", "Coordinates on a real map"),
+          ("lat/lng juftligi marker qo‘yish uchun ishlatiladi.",
+           "Пара lat/lng используется для маркера.",
+           "A lat/lng pair places a marker."),
+          CODE("L.map('map').setView([41.325, 69.285], 11);\nL.marker([41.337, 69.284]).addTo(map).bindPopup('Target Barbershop');")),
+        S("Fallback|Резерв|Fallback", ("OFFLINE MODE", "OFFLINE MODE"),
+          ("Internet bo‘lmasa ham ishlash", "Работа без интернета", "Working offline"),
+          ("Leaflet yuklanmasa, manzillar ro‘yxati ko‘rsatiladi.",
+           "Если Leaflet не загрузился, показывается список адресов.",
+           "If Leaflet fails to load, an address list is shown."),
+          CODE('if (window.NO_LEAFLET || typeof L === "undefined") {\n  mapEl.innerHTML = addressList(SALONS);\n}')),
+        S("Holat|Состояние|State", ("STATE MACHINE", "STATE MACHINE"),
+          ("Buyurtma holatlari", "Состояния записи", "Booking states"),
+          ("EMPTY → SELECTED → CONFIRMED → CANCELLED.",
+           "EMPTY → SELECTED → CONFIRMED → CANCELLED.",
+           "EMPTY → SELECTED → CONFIRMED → CANCELLED."),
+          CODE("EMPTY     -> tanlash\nSELECTED  -> sana va vaqt\nCONFIRMED -> navbat olinadi\nCANCELLED -> navbat bo'shatiladi")),
+        S("Navbat|Очередь|Queue", ("QUEUE LOGIC", "QUEUE LOGIC"),
+          ("Navbat raqami va kutish vaqti", "Номер очереди и время ожидания", "Queue number and wait time"),
+          ("Navbat = salonning hozirgi mijozlari soni + 1.",
+           "Очередь = число текущих клиентов + 1.",
+           "Queue = current clients + 1."),
+          CODE('const position = salon.queue + 1;\nconst waitMin = position * salon.avgServiceMin;')),
+        S("Bekor|Отмена|Cancel", ("CANCELLATION", "CANCELLATION"),
+          ("Bekor qilish — navbatni qaytarish", "Отмена — освобождение очереди", "Cancellation releases the slot"),
+          ("delete state.bookings[id] va render — xotira va ekran bir xil.",
+           "delete state.bookings[id] и render — память и экран синхронны.",
+           "delete state.bookings[id] and render — memory and screen stay in sync."),
+          CODE('function cancelBooking(id){\n  delete state.bookings[id];\n  save(); renderBooking(); renderChat();\n}')),
+        S("Responsive|Адаптив|Responsive", ("WEB + MOBILE", "WEB + MOBILE"),
+          ("Bir kod — kompyuter va telefon", "Один код — ПК и телефон", "One code — desktop and mobile"),
+          ("CSS Grid auto-fill va media query karta ustunlarini o‘zgartiradi.",
+           "CSS Grid auto-fill и media query меняют число колонок.",
+           "CSS Grid auto-fill and media queries change the column count."),
+          CODE(".grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}\n@media(max-width:800px){.big{grid-template-columns:1fr}}")),
+        S("Arena|Арена|Arena", ("LAB", "LAB"),
+          ("To‘liq buyurtma tsiklini sinovdan o‘tkaz", "Протестируй полный цикл записи", "Test the full booking cycle"),
+          ("Salon tanla → sana → tasdiqla → bekor qil → qayta yukla.",
+           "Выбери салон → дату → подтверди → отмени → перезагрузи.",
+           "Pick salon → date → confirm → cancel → reload."),
+          P("Ilova: " + APP + " — xarita, navbat, chat va izohlar.",
+            "Приложение: " + APP + " — карта, очередь, чат и отзывы.",
+            "App: " + APP + " — map, queue, chat and reviews.")),
+    ],
+    "quiz": Q(("Sahifa yangilangandan keyin buyurtma saqlanishi uchun nima kerak?",
+               "Что нужно, чтобы запись сохранилась после перезагрузки?",
+               "What keeps a booking after reload?"),
+              [("Faqat o‘zgaruvchi", "Только переменная", "A variable only", False),
+               ("LocalStorage + render", "LocalStorage + render", "LocalStorage + render", True),
+               ("CSS", "CSS", "CSS", False)],
+              ("To‘g‘ri: state ni saqlab, sahifa yuklanganda qayta o‘qish kerak.",
+               "Верно: state нужно сохранить и перечитать при загрузке.",
+               "Correct: persist state and reload it on page load.")),
+    "practice": PRAC(("Booking State Lab", "Лаборатория записи", "Booking State Lab"),
+                     ("Xarita va navbatni ulab, to‘liq tsiklni sinash.",
+                      "Свяжи карту с очередью и проверь цикл.", "Connect map to queue and test the cycle."),
+                     ["Coordinates", "State", "Queue", "Cancel"]),
+    "homework": HW3(("Holat mashinasini 4 bosqichda takrorlash.", "Воспроизвести машину состояний.", "Reproduce the 4-state machine."),
+                    ("Bekor qilinganda navbatni avtomatik qisqartirish.", "Автоуменьшение очереди при отмене.", "Auto-decrease queue on cancel."),
+                    ("Offline fallback va chekka holatlar himoyasi.", "Резервный режим и крайние случаи.", "Offline fallback and edge cases.")),
+})
+
+# ---------------- 7–8: UI/UX, RATING, PROMO ----------------
+SPECS.append({
+    "cohort": "7-8-sinf", "week": 12, "lesson_no": 35, "duration": 80,
+    "slug": "35-dars-salon-ux-reyting-va-chegirma",
+    "title": tri("Salon UX: Reyting, Izohlar, Chegirma va Chat",
+                 "UX салона: рейтинг, отзывы, скидки и чат",
+                 "Salon UX: Ratings, Reviews, Discounts and Chat"),
+    "lede": tri("Kartochka, yulduzlar, promo kod va usta bilan chat — foydalanuvchi uchun qulay interfeys.",
+                "Карточки, звёзды, промокод и чат с мастером — удобный интерфейс.",
+                "Cards, stars, promo codes and chat with the master — a user-friendly interface."),
+    "hw_review": HW(
+        ("Xato: hamma narsa bir ustunda", "Ошибка: всё в одной колонке", "Pitfall: everything in one column"),
+        ("Kartalar tiqilib, tugmalar topilmay qoladi.", "Карточки теснятся, кнопки не найти.", "Cards are cramped and buttons are lost."),
+        "// ❌ display:block; width:100%",
+        ("Oltin yechim: Grid va karta", "Золотой стандарт: Grid и карточка", "Golden standard: Grid and cards"),
+        ("auto-fill bilan kartalar mos ravishda joylashadi.",
+         "auto-fill размещает карточки адаптивно.", "auto-fill lays out cards responsively."),
+        ".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}",
+        ("Yulduzli reyting qanday hisoblanadi?", "Как считается звёздный рейтинг?", "How is a star rating calculated?"),
+        ("Bugun foydalanuvchi uchun qulay UX yaratamiz.", "Сегодня строим удобный UX.", "Today we build friendly UX.")),
+    "slides": [
+        S("Karta|Карточка|Card", ("UI SYSTEM", "UI SYSTEM"),
+          ("Salon kartochkasi tuzilmasi", "Структура карточки салона", "Salon card structure"),
+          ("Toifa, nom, manzil, reyting, narx va harakatlar.",
+           "Категория, имя, адрес, рейтинг, цена и действия.",
+           "Category, name, address, rating, price and actions."),
+          CODE('<article class="card">\n  <h3>Target Barbershop</h3>\n  <span class="stars">★ 4.9</span>\n  <button>Buyurtma berish</button>\n</article>')),
+        S("Reyting|Рейтинг|Rating", ("STARS", "STARS"),
+          ("Yulduzlar va izohlar", "Звёзды и отзывы", "Stars and reviews"),
+          ("Yangi izoh qo‘shilganda o‘rtacha reyting qayta hisoblanadi.",
+           "При новом отзыве средний рейтинг пересчитывается.",
+           "A new review recalculates the average rating."),
+          CODE('avg = (base*10 + reviews.reduce((s,r)=>s+r.stars,0))\n      / (10 + reviews.length);')),
+        S("Promo|Промо|Promo", ("DISCOUNTS", "DISCOUNTS"),
+          ("Chegirma va maxsus takliflar", "Скидки и спецпредложения", "Discounts and special offers"),
+          ("Promo kod narxni 10% ga tushiradi va natija darhol ko‘rinadi.",
+           "Промокод снижает цену на 10% — результат виден сразу.",
+           "A promo code cuts price by 10% — the result is immediate."),
+          CODE('if (v === "BEAUTY10") price = Math.round(price * 0.9);\nrender(); // qayta chizish')),
+        S("Chat|Чат|Chat", ("MASTER CHAT", "MASTER CHAT"),
+          ("Buyurtmadan keyin usta bilan bog‘lanish", "Связь с мастером после записи", "Contact the master after booking"),
+          ("Xabar yuborilsa, javob 0.9 soniyadan keyin keladi (mock).",
+           "Ответ приходит через 0.9 с (mock).", "A mock reply arrives after 0.9 s."),
+          CODE('chats[id].push({me:true, text:v});\nsetTimeout(()=> reply(), 900);')),
+        S("Responsive|Адаптив|Responsive", ("MOBILE FIRST", "MOBILE FIRST"),
+          ("Telefonda ham qulay", "Удобно и на телефоне", "Comfortable on mobile"),
+          ("Katta tugmalar, o‘qiyligan shrift, kam bosqich.",
+           "Крупные кнопки, читаемый шрифт, мало шагов.",
+           "Large buttons, readable text, fewer steps."),
+          CODE('@media(max-width:800px){\n  .big{grid-template-columns:1fr}\n  #map{height:300px}\n}')),
+        S("I18n|i18n|i18n", ("3 TIL", "3 ЯЗЫКА", "3 LANGUAGES"),
+          ("UZ, RU, EN — bir sahifada", "UZ, RU, EN на одной странице", "UZ, RU, EN on one page"),
+          ("data-ru va data-en atributlari matnni almashtiradi.",
+           "Атрибуты data-ru и data-en меняют текст.",
+           "data-ru and data-en attributes switch the text."),
+          CODE('<h1 data-ru="Найди мастера" data-en="Find a master">\n  Usta top, buyurtma ber\n</h1>')),
+        S("Arena|Арена|Arena", ("UX LAB", "UX LAB"),
+          ("O‘z salon kartangni yarat", "Создай карточку салона", "Build your salon card"),
+          ("Karta + reyting + promo + izoh + chatni sinab ko‘r.",
+           "Протестируй карточку, рейтинг, промо, отзывы и чат.",
+           "Test the card, rating, promo, review and chat."),
+          P("Ilova: " + APP + " — BEAUTY10 promokodini sinang.",
+            "Приложение: " + APP + " — проверьте промокод BEAUTY10.",
+            "App: " + APP + " — try promo code BEAUTY10.")),
+    ],
+    "quiz": Q(("Promo kod qo‘llangandan keyin nima qilish kerak?",
+               "Что сделать после применения промокода?", "What to do after applying a promo code?"),
+              [("Faqat narxni o‘zgartirish", "Только изменить цену", "Only change the price", False),
+               ("render() bilan ekranni yangilash", "Обновить экран через render()", "Re-render with render()", True),
+               ("Hech narsa", "Ничего", "Nothing", False)],
+              ("To‘g‘ri: state o‘zgarsa, DOM ham yangilanishi shart.",
+               "Верно: при изменении state DOM тоже должен обновиться.",
+               "Correct: when state changes, the DOM must update too.")),
+    "practice": PRAC(("Salon UX Studio", "Студия UX салона", "Salon UX Studio"),
+                     ("Responsive karta, reyting, promo va chat.", "Адаптивная карточка, рейтинг, промо и чат.", "Responsive card, rating, promo and chat."),
+                     ["Cards", "Stars", "Promo", "Chat"]),
+    "homework": HW3(("Karta tuzilmasini takrorlash.", "Воспроизвести структуру карточки.", "Reproduce the card structure."),
+                    ("Yangi promo kod va chegirma qo‘shish.", "Добавить новый промокод.", "Add a new promo code."),
+                    ("Mobil ko‘rinish va i18n ni sinab tuzatish.", "Проверить мобильный вид и i18n.", "Test mobile view and i18n.")),
+})
+
+# ---------------- 5–6: VIBECODING, NO SCRATCH ----------------
+SPECS.append({
+    "cohort": "5-6-sinf", "week": 12, "lesson_no": 30, "duration": 80,
+    "slug": "30-dars-vibecoding-salon-buyurtma-kartasi",
+    "title": tri("Vibecoding bilan Salon Buyurtma Kartasi",
+                 "Карточка записи в салон с Vibecoding",
+                 "Salon Booking Card with Vibecoding"),
+    "lede": tri("Scratch emas — haqiqiy veb sahifa: prompt yoz, AI yaratadi, kodni tekshir.",
+                "Не Scratch — настоящая страница: prompt, AI, проверка кода.",
+                "Not Scratch — a real page: prompt, AI code, review."),
+    "hw_review": HW(
+        ("Xato: «chiroyli qil» degan prompt", "Ошибка: «сделай красиво»", "Pitfall: \"make it nice\""),
+        ("AI nima yaratishi kerakligini bilmay, tasodifiy sahifa chiqardi.",
+         "AI не знал задачу и сделал случайную страницу.",
+         "AI didn't know the goal and made a random page."),
+        "// ❌ 'Menga salon sahifasi yasa'",
+        ("Oltin yechim: aniq 4 qismli prompt", "Золотой стандарт: prompt из 4 частей", "Golden standard: 4-part prompt"),
+        ("Rol, vazifa, talab va cheklov — hammasini yoz.",
+         "Роль, задача, требования и ограничения — всё записать.",
+         "Role, task, requirements and constraints — write it all."),
+        "// ✅ 'Sen dizaynersan. Salon kartasi: nom, yulduz,\n//    tugma. Ko'k-oq rang. Faqat HTML/CSS.'",
+        ("Yaxshi promptning 3 qismi?", "3 части хорошего prompt?", "3 parts of a good prompt?"),
+        ("AI yozgan kodni tekshirib, o‘z kartamizni yaratamiz.",
+         "Проверим код AI и сделаем свою карточку.",
+         "We'll review AI code and build our own card.")),
+    "slides": [
+        S("Vibecoding|Вайбкодинг|Vibecoding", ("YANGI USUL", "NEW WAY"),
+          ("Prompt → kod → tekshiruv", "Prompt → код → проверка", "Prompt → code → review"),
+          ("Siz maqsadni aytasiz, AI yozadi, siz tuzatasiz.",
+           "Вы говорите цель, AI пишет, вы исправляете.",
+           "You state the goal, AI writes, you fix."),
+          P("Bugun haqiqiy salon buyurtma kartasi — Scratch emas, HTML va CSS.",
+            "Сегодня настоящая карточка записи — не Scratch, а HTML и CSS.",
+            "Today a real booking card — not Scratch, but HTML and CSS.")),
+        S("Prompt|Prompt|Prompt", ("4 QISM", "4 ЧАСТИ"),
+          ("Yaxshi prompt retsepti", "Рецепт хорошего prompt", "Good prompt recipe"),
+          ("Rol + vazifa + talab + cheklov.", "Роль + задача + требования + ограничения.", "Role + task + requirements + constraints."),
+          CODE('Sen veb-dizaynersan. Salon kartasi yasa.\nUnda: nom, yulduzlar, narx va "Buyurtma" tugmasi.\nRang: ko\'k va oq. Faqat HTML/CSS.')),
+        S("HTML|HTML|HTML", ("TUZILMA", "STRUCTURE"),
+          ("Kartaning tuzilmasi", "Структура карточки", "Card structure"),
+          ("Sarlavha, yulduz, narx va tugma — har biri o‘z tegida.",
+           "Заголовок, звёзды, цена и кнопка — в своих тегах.",
+           "Title, stars, price and button — each in its own tag."),
+          CODE('<article class="card">\n  <h3>Target Barbershop</h3>\n  <p>★ 4.9</p>\n  <button>Buyurtma berish</button>\n</article>')),
+        S("CSS|CSS|CSS", ("KO‘RINISH", "APPEARANCE"),
+          ("Rang va shakl", "Цвет и форма", "Colour and shape"),
+          ("Kartaga yumaloq burchak va soya beradi.",
+           "Карточка получает скруглённые углы и тень.",
+           "The card gets rounded corners and a shadow."),
+          CODE('.card{background:#fff;border-radius:16px;\n  padding:18px;box-shadow:0 10px 30px #12243d22}\nbutton{background:#be995b;color:#fff}')),
+        S("Tekshiruv|Проверка|Review", ("AI KODI", "AI CODE"),
+          ("AI kodini tekshirish", "Проверить код AI", "Review the AI code"),
+          ("Bo‘limlar bormi? Tugma bormi? Rang to‘g‘rimi?",
+           "Есть разделы, кнопка и правильные цвета?",
+           "Sections, button and correct colours present?"),
+          P("Konsolda xato bormi? Tugmani bosing — natija chiqishi kerak.",
+            "Есть ошибки в консоли? Нажмите кнопку — должен быть результат.",
+            "Any console errors? Click the button — something should happen.")),
+        S("Deploy|Deploy|Deploy", ("ULASHISH", "SHARING"),
+          ("Do‘stingizga yuboring", "Отправьте другу", "Share with a friend"),
+          ("index.html saqlang, havola yoki QR kod yaratiladi.",
+           "Сохраните index.html, получите ссылку или QR-код.",
+           "Save index.html and get a link or QR code."),
+          P("Katta salon ilovasining o‘zi ham shu usulda ishlaydi.",
+            "Большое приложение салона работает так же.",
+            "The full salon app works the same way.")),
+        S("Arena|Арена|Arena", ("VIBE LAB", "VIBE LAB"),
+          ("O‘z salon kartangni yarat", "Создай карточку салона", "Build your salon card"),
+          ("4 qismli prompt → AI kodi → 3 ta yaxshilash → havola.",
+           "Prompt из 4 частей → код AI → 3 улучшения → ссылка.",
+           "4-part prompt → AI code → 3 improvements → link."),
+          P("Ilova namunasi: " + APP,
+            "Пример приложения: " + APP,
+            "Example app: " + APP)),
+    ],
+    "quiz": Q(("Qaysi prompt yaxshi?", "Какой prompt хороший?", "Which prompt is good?"),
+              [("Chiroyli salon yasa", "Сделай красивый салон", "Make a nice salon", False),
+               ("Salon kartasi: nom, yulduz, tugma, ko‘k-oq rang", "Карточка: имя, звёзды, кнопка, сине-белый", "Salon card: name, stars, button, blue-white", True),
+               ("Nima bo‘lsa shuni yasa", "Что получится, то и сделай", "Whatever you want", False)],
+              ("To‘g‘ri: aniq maqsad va talablar — yaxshi prompt.",
+               "Верно: точная цель и требования — хороший prompt.",
+               "Correct: a precise goal and requirements make a good prompt.")),
+    "practice": PRAC(("Salon Card Studio", "Студия карточки салона", "Salon Card Studio"),
+                     ("Prompt bilan salon kartasi va 3 yaxshilash.",
+                      "Карточка салона и 3 улучшения через prompt.",
+                      "Salon card and 3 improvements via prompt."),
+                     ["Prompt", "HTML", "CSS", "Review"]),
+    "homework": HW3(("4 qismli prompt shablonini takrorlash.", "Воспроизвести prompt из 4 частей.", "Reproduce the 4-part prompt."),
+                    ("O‘z sevimli saloningiz uchun karta yaratib deploy qiling.", "Создайте карточку и опубликуйте.", "Build and deploy your salon card."),
+                    ("AI kodidagi 3 xatoni topib, nima o‘zgartirganingizni yozing.", "Найдите 3 ошибки в коде AI.", "Find 3 bugs in AI code and document fixes.")),
+})
+
+if __name__ == "__main__":
+    for spec in SPECS:
+        compile_lesson(spec)

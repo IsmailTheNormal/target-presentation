@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title data-ru="Урок 35: Формы, Regex и кибер-валидация в реальном времени" data-en="Lesson 35: Forms, Regex and Real-Time Cyber Validation">35-dars: Formalar, Regex va Real-Vaqt Kiber-Validatsiya</title>
+<title data-ru="Урок 35: Карта, очередь и состояние записи: логика бронирования" data-en="Lesson 35: Map, Queue and Booking State: Reservation Logic">35-dars: Xarita, Navbat va Buyurtma Holati: Rezervatsiya Mantiqi</title>
 <link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg">
 <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
@@ -658,8 +658,8 @@ kbd {
   <!-- SLIDE 1: TITUL -->
   <section class="slide current" data-phase="Kirish|Введение|Intro" data-time="00:00–04:00">
     <div class="eyebrow"><span class="t" data-ru="9 класс · 12-Я НЕДЕЛЯ · УРОК 35" data-en="Grade 9 · WEEK 12 · LESSON 35">9-sinf · 12-HAFTA · 35-DARS</span></div>
-    <h1 class="display" data-ru="Формы, Regex и кибер-валидация в реальном времени" data-en="Forms, Regex and Real-Time Cyber Validation">Formalar, Regex va Real-Vaqt Kiber-Validatsiya</h1>
-    <p class="lede" data-ru="Форма — линия обороны: ошибка при вводе и защита от XSS." data-en="A form is a defence line: live errors and XSS sanitisation.">Forma — himoya chizig‘i: xatoni yozishda ko‘rsat, XSS ni zararsizlantir.</p>
+    <h1 class="display" data-ru="Карта, очередь и состояние записи: логика бронирования" data-en="Map, Queue and Booking State: Reservation Logic">Xarita, Navbat va Buyurtma Holati: Rezervatsiya Mantiqi</h1>
+    <p class="lede" data-ru="Координаты, маркеры карты, очередь и отмена записи — конечный автомат." data-en="Coordinates, map markers, queue and cancellation — a state machine.">Koordinatalar, xarita markerlari, navbat va buyurtmani bekor qilish — to‘liq holat mashinasi.</p>
     <div class="hero-split">
       <div class="box">
         <div class="tag" data-ru="Формат урока" data-en="Class Format">80 daqiqalik Juftlik Blok</div>
@@ -681,108 +681,110 @@ kbd {
     <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
       <div class="box" style="border-left:4px solid var(--accent);">
         <div class="tag" style="color:var(--accent-ink);" data-ru="Типичная ошибка" data-en="Common Pitfall">Xato Tahlili (Pitfall)</div>
-        <h3 data-ru="Ошибка: проверка только по submit" data-en="Pitfall: only on submit">Xato: faqat submit da tekshirish</h3>
-        <p data-ru="Ошибка появлялась только при отправке — пользователь переписывал 3 раза." data-en="Errors appeared only on submit — the user retyped three times.">Xato yuborishda chiqqan, foydalanuvchi 3 marta qayta yozgan.</p>
-        <pre class="code-block" style="margin-top:8px;"><code>// ❌ onSubmit(e => validate())</code></pre>
+        <h3 data-ru="Ошибка: запись только на экране" data-en="Pitfall: booking only on screen">Xato: buyurtma faqat ekranda ko‘rinadi</h3>
+        <p data-ru="После обновления страницы запись исчезает — state не сохранён." data-en="After reload the booking vanishes — state wasn't persisted.">Sahifa yangilanganda buyurtma yo‘qoladi — state saqlanmagan.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>// ❌ let booking = {...} // faqat xotirada</code></pre>
       </div>
       <div class="box" style="border-left:4px solid var(--green);">
         <div class="tag" style="color:var(--green);" data-ru="Золотой стандарт" data-en="Golden Standard">Oltin Yechim (Best Practice)</div>
-        <h3 data-ru="Золотой стандарт: oninput + sanitize" data-en="Golden standard: oninput + sanitize">Oltin yechim: oninput + sanitize</h3>
-        <p data-ru="Проверка после каждого символа и цветная шкала." data-en="Validate after every keystroke with a colour scale.">Har belgidan keyin tekshirish va rangli skala.</p>
-        <pre class="code-block" style="margin-top:8px;"><code>el.addEventListener('input', e => check(e.target.value));</code></pre>
+        <h3 data-ru="Золотой стандарт: LocalStorage + render" data-en="Golden standard: LocalStorage + render">Oltin yechim: LocalStorage + render</h3>
+        <p data-ru="После каждого изменения state сохраняется и DOM перерисовывается." data-en="Every change writes state and re-renders the DOM.">Har o‘zgarishdan keyin state yoziladi va DOM qayta chiziladi.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>localStorage.setItem(KEY, JSON.stringify(state)); renderBooking();</code></pre>
       </div>
     </div>
     <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
       <div class="box">
         <div class="tag" data-ru="Блиц-контроль (30 сек)" data-en="30s Blitz Check">30s Blits-Nazorat</div>
-        <p data-ru="Что означают ^ и $?" data-en="What do ^ and $ mean?">^ va $ nimani anglatadi?</p>
+        <p data-ru="Назови состояния записи?" data-en="Name the booking states?">Buyurtma holatlarini nomlang?</p>
       </div>
       <div class="box">
         <div class="tag" data-ru="Мост к уроку" data-en="Bridge to Topic">Yangi Darsga Ko'prik</div>
-        <p data-ru="Быстрая и безопасная форма — сегодняшний навык." data-en="A fast, safe form is today's skill.">Tezkor va xavfsiz forma — bugungi ko‘nikma.</p>
+        <p data-ru="Сегодня строим карту, очередь и отмену." data-en="Today we build map, queue and cancellation.">Bugun map + queue + cancel tizimini quraymiz.</p>
       </div>
     </div>
   </section>
 
-  <!-- SLIDE 3: Regex — matn qoliplari tili -->
-  <section class="slide" data-phase="Asos|Основы|Basics" data-time="10:00–13:00">
-    <div class="eyebrow"><span class="t" data-ru="REGEX" data-en="REGEX">REGEX</span></div>
-    <h2 data-ru="Regex — язык шаблонов текста" data-en="Regex is a pattern language">Regex — matn qoliplari tili</h2>
-    <p class="lede" data-ru="^ начало, $ конец, \d цифра, + повтор." data-en="^ start, $ end, \d digit, + repeat.">^ bosh, $ oxir, \d raqam, + takror.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>/^\d{2}-[A-Z]{3}-\d{4}$/  // 12-ABC-3456</code></pre>
+  <!-- SLIDE 3: Haqiqiy xaritada koordinatalar -->
+  <section class="slide" data-phase="Xarita|Карта|Map" data-time="10:00–13:00">
+    <div class="eyebrow"><span class="t" data-ru="LEAFLET / OSM" data-en="LEAFLET / OSM">LEAFLET / OSM</span></div>
+    <h2 data-ru="Координаты на реальной карте" data-en="Coordinates on a real map">Haqiqiy xaritada koordinatalar</h2>
+    <p class="lede" data-ru="Пара lat/lng используется для маркера." data-en="A lat/lng pair places a marker.">lat/lng juftligi marker qo‘yish uchun ishlatiladi.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>L.map(&#x27;map&#x27;).setView([41.325, 69.285], 11);
+L.marker([41.337, 69.284]).addTo(map).bindPopup(&#x27;Target Barbershop&#x27;);</code></pre>
   </section>
 
-  <!-- SLIDE 4: Email va +998 qoliplari -->
-  <section class="slide" data-phase="Qolip|Шаблон|Pattern" data-time="13:00–16:00">
-    <div class="eyebrow"><span class="t" data-ru="EMAIL / PHONE" data-en="EMAIL / PHONE">EMAIL / PHONE</span></div>
-    <h2 data-ru="Шаблоны email и +998" data-en="Email and +998 patterns">Email va +998 qoliplari</h2>
-    <p class="lede" data-ru="Точный и простой шаблон — лучший." data-en="A precise, simple pattern is best.">Aniq va sodda qolip eng yaxshisi.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i
-/^\+998\d{9}$/</code></pre>
-  </section>
-
-  <!-- SLIDE 5: Parol kuchini o‘lchash -->
-  <section class="slide" data-phase="Entropiya|Энтропия|Entropy" data-time="16:00–19:00">
-    <div class="eyebrow"><span class="t" data-ru="SHENNON" data-en="SHENNON">SHENNON</span></div>
-    <h2 data-ru="Измерение силы пароля" data-en="Measuring password strength">Parol kuchini o‘lchash</h2>
-    <p class="lede" data-ru="E = L · log₂(R): длина и набор символов." data-en="E = L · log₂(R): length and character set.">E = L · log₂(R): uzunlik va belgilar to‘plami.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>E = 8  * log2(62) ≈ 47 bit  // o&#x27;rtacha
-E = 14 * log2(94) ≈ 91 bit  // kuchli</code></pre>
-  </section>
-
-  <!-- SLIDE 6: 0 ms da fikr-mulohaza -->
-  <section class="slide" data-phase="Input|Input|Input" data-time="19:00–22:00">
-    <div class="eyebrow"><span class="t" data-ru="ONINPUT" data-en="ONINPUT">ONINPUT</span></div>
-    <h2 data-ru="Обратная связь за 0 мс" data-en="Feedback in 0 ms">0 ms da fikr-mulohaza</h2>
-    <p class="lede" data-ru="Валидация и цвет после каждого символа." data-en="Validation and colour after each keystroke.">Har belgidan keyin validatsiya va rang.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>el.addEventListener(&quot;input&quot;, e =&gt; {
-  const ok = re.test(e.target.value);
-  el.classList.toggle(&quot;ok&quot;, ok);
-});</code></pre>
-  </section>
-
-  <!-- SLIDE 7: Kiruvchi matn kodga aylanmasligi kerak -->
-  <section class="slide" data-phase="XSS|XSS|XSS" data-time="22:00–25:00">
-    <div class="eyebrow"><span class="t" data-ru="SANITIZE" data-en="SANITIZE">SANITIZE</span></div>
-    <h2 data-ru="Ввод не должен становиться кодом" data-en="Input must not become code">Kiruvchi matn kodga aylanmasligi kerak</h2>
-    <p class="lede" data-ru="&lt;script&gt; и onclick=... обезвреживаются." data-en="&lt;script&gt; and onclick=... are neutralised.">&lt;script&gt; va onclick=... zararsizlantiriladi.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>function safe(s) {
-  const d = document.createElement(&quot;div&quot;);
-  d.textContent = s;
-  return d.innerHTML;
+  <!-- SLIDE 4: Internet bo‘lmasa ham ishlash -->
+  <section class="slide" data-phase="Fallback|Резерв|Fallback" data-time="13:00–16:00">
+    <div class="eyebrow"><span class="t" data-ru="OFFLINE MODE" data-en="OFFLINE MODE">OFFLINE MODE</span></div>
+    <h2 data-ru="Работа без интернета" data-en="Working offline">Internet bo‘lmasa ham ishlash</h2>
+    <p class="lede" data-ru="Если Leaflet не загрузился, показывается список адресов." data-en="If Leaflet fails to load, an address list is shown.">Leaflet yuklanmasa, manzillar ro‘yxati ko‘rsatiladi.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>if (window.NO_LEAFLET || typeof L === &quot;undefined&quot;) {
+  mapEl.innerHTML = addressList(SALONS);
 }</code></pre>
   </section>
 
-  <!-- SLIDE 8: Formaning 4 himoya qatlami -->
-  <section class="slide" data-phase="Himoya|Защита|Defence" data-time="25:00–28:00">
-    <div class="eyebrow"><span class="t" data-ru="4 СЛОЯ" data-en="4 СЛОЯ">4 QATLAM</span></div>
-    <h2 data-ru="4 слоя защиты формы" data-en="Four layers of form defence">Formaning 4 himoya qatlami</h2>
-    <p class="lede" data-ru="Regex + санитизация + maxlength + сервер." data-en="Regex + sanitize + maxlength + server.">Regex + sanitize + maxlength + server.</p>
-    <p class="lede" data-ru="Каждый слой ловит свою ошибку; одного middleware мало." data-en="Each layer catches its own error; middleware alone is not enough.">Har qatlam alohida xatoni to‘sadi; faqat middlware yetarli emas.</p>
+  <!-- SLIDE 5: Buyurtma holatlari -->
+  <section class="slide" data-phase="Holat|Состояние|State" data-time="16:00–19:00">
+    <div class="eyebrow"><span class="t" data-ru="STATE MACHINE" data-en="STATE MACHINE">STATE MACHINE</span></div>
+    <h2 data-ru="Состояния записи" data-en="Booking states">Buyurtma holatlari</h2>
+    <p class="lede" data-ru="EMPTY → SELECTED → CONFIRMED → CANCELLED." data-en="EMPTY → SELECTED → CONFIRMED → CANCELLED.">EMPTY → SELECTED → CONFIRMED → CANCELLED.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>EMPTY     -&gt; tanlash
+SELECTED  -&gt; sana va vaqt
+CONFIRMED -&gt; navbat olinadi
+CANCELLED -&gt; navbat bo&#x27;shatiladi</code></pre>
   </section>
 
-  <!-- SLIDE 9: Kiber-forma yaratish -->
+  <!-- SLIDE 6: Navbat raqami va kutish vaqti -->
+  <section class="slide" data-phase="Navbat|Очередь|Queue" data-time="19:00–22:00">
+    <div class="eyebrow"><span class="t" data-ru="QUEUE LOGIC" data-en="QUEUE LOGIC">QUEUE LOGIC</span></div>
+    <h2 data-ru="Номер очереди и время ожидания" data-en="Queue number and wait time">Navbat raqami va kutish vaqti</h2>
+    <p class="lede" data-ru="Очередь = число текущих клиентов + 1." data-en="Queue = current clients + 1.">Navbat = salonning hozirgi mijozlari soni + 1.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>const position = salon.queue + 1;
+const waitMin = position * salon.avgServiceMin;</code></pre>
+  </section>
+
+  <!-- SLIDE 7: Bekor qilish — navbatni qaytarish -->
+  <section class="slide" data-phase="Bekor|Отмена|Cancel" data-time="22:00–25:00">
+    <div class="eyebrow"><span class="t" data-ru="CANCELLATION" data-en="CANCELLATION">CANCELLATION</span></div>
+    <h2 data-ru="Отмена — освобождение очереди" data-en="Cancellation releases the slot">Bekor qilish — navbatni qaytarish</h2>
+    <p class="lede" data-ru="delete state.bookings[id] и render — память и экран синхронны." data-en="delete state.bookings[id] and render — memory and screen stay in sync.">delete state.bookings[id] va render — xotira va ekran bir xil.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>function cancelBooking(id){
+  delete state.bookings[id];
+  save(); renderBooking(); renderChat();
+}</code></pre>
+  </section>
+
+  <!-- SLIDE 8: Bir kod — kompyuter va telefon -->
+  <section class="slide" data-phase="Responsive|Адаптив|Responsive" data-time="25:00–28:00">
+    <div class="eyebrow"><span class="t" data-ru="WEB + MOBILE" data-en="WEB + MOBILE">WEB + MOBILE</span></div>
+    <h2 data-ru="Один код — ПК и телефон" data-en="One code — desktop and mobile">Bir kod — kompyuter va telefon</h2>
+    <p class="lede" data-ru="CSS Grid auto-fill и media query меняют число колонок." data-en="CSS Grid auto-fill and media queries change the column count.">CSS Grid auto-fill va media query karta ustunlarini o‘zgartiradi.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>.grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+@media(max-width:800px){.big{grid-template-columns:1fr}}</code></pre>
+  </section>
+
+  <!-- SLIDE 9: To‘liq buyurtma tsiklini sinovdan o‘tkaz -->
   <section class="slide" data-phase="Arena|Арена|Arena" data-time="28:00–31:00">
     <div class="eyebrow"><span class="t" data-ru="LAB" data-en="LAB">LAB</span></div>
-    <h2 data-ru="Создать кибер-форму" data-en="Build a cyber form">Kiber-forma yaratish</h2>
-    <p class="lede" data-ru="Регистрация: цвет, энтропия, защита XSS." data-en="Signup: colour, entropy, XSS defence.">Ro‘yxatdan o‘tish: rang, entropiya, XSS himoyasi.</p>
-    <p class="lede" data-ru="3 шаблона + шкала энтропии + санитизация + тест в паре." data-en="3 patterns + entropy meter + sanitize + peer XSS test.">3 ta qolip + entropy meter + sanitize + peer XSS test.</p>
+    <h2 data-ru="Протестируй полный цикл записи" data-en="Test the full booking cycle">To‘liq buyurtma tsiklini sinovdan o‘tkaz</h2>
+    <p class="lede" data-ru="Выбери салон → дату → подтверди → отмени → перезагрузи." data-en="Pick salon → date → confirm → cancel → reload.">Salon tanla → sana → tasdiqla → bekor qil → qayta yukla.</p>
+    <p class="lede" data-ru="Приложение: ../../../projects/barbershop/index.html — карта, очередь, чат и отзывы." data-en="App: ../../../projects/barbershop/index.html — map, queue, chat and reviews.">Ilova: ../../../projects/barbershop/index.html — xarita, navbat, chat va izohlar.</p>
   </section>
 
   <!-- SLIDE QUIZ -->
   <section class="slide" data-phase="Interaktiv Test|Тест|Interactive Quiz" data-time="40:00–50:00">
     <div class="eyebrow"><span class="t" data-ru="КИБЕР-ТЕСТ · ПРОВЕРКА ПОНИМАНИЯ" data-en="CYBER QUIZ · KNOWLEDGE CHECK">KIBER-TEST · BILIMNI TEKSHIRISH</span></div>
-    <h2 data-ru="Верный regex для +998?" data-en="Correct regex for +998?">+998 uchun to‘g‘ri regex?</h2>
+    <h2 data-ru="Что нужно, чтобы запись сохранилась после перезагрузки?" data-en="What keeps a booking after reload?">Sahifa yangilangandan keyin buyurtma saqlanishi uchun nima kerak?</h2>
     <div class="quiz-box">
       <div class="quiz-options">
-        <button type="button" class="quiz-opt correct" onclick="checkQuiz(this)" data-ru="/^\+998\d{9}$/" data-en="/^\+998\d{9}$/">/^\+998\d{9}$/</button><button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="/\d+/" data-en="/\d+/">/\d+/</button><button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="/^[a-z]+$/" data-en="/^[a-z]+$/">/^[a-z]+$/</button>
+        <button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="Только переменная" data-en="A variable only">Faqat o‘zgaruvchi</button><button type="button" class="quiz-opt correct" onclick="checkQuiz(this)" data-ru="LocalStorage + render" data-en="LocalStorage + render">LocalStorage + render</button><button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="CSS" data-en="CSS">CSS</button>
       </div>
       <div class="quiz-feedback" id="quizFeedback"></div>
       <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
         <button type="button" class="dock-btn" onclick="toggleQuizReveal()" data-ru="Показать решение (R)" data-en="Reveal Solution (R)">Yechimni ko'rish (R)</button>
       </div>
       <div class="quiz-reveal" id="quizReveal" hidden>
-        <p data-ru="Верно: ^ начало, +998, 9 цифр, $ конец." data-en="Correct: ^ start, +998, 9 digits, $ end.">To‘g‘ri: ^ bosh, +998, 9 raqam, $ oxir.</p>
+        <p data-ru="Верно: state нужно сохранить и перечитать при загрузке." data-en="Correct: persist state and reload it on page load.">To‘g‘ri: state ni saqlab, sahifa yuklanganda qayta o‘qish kerak.</p>
       </div>
     </div>
   </section>
@@ -790,8 +792,8 @@ E = 14 * log2(94) ≈ 91 bit  // kuchli</code></pre>
   <!-- SLIDE PRACTICE -->
   <section class="slide" data-phase="Amaliyot|Практика|Hands-on Lab" data-time="50:00–75:00">
     <div class="eyebrow"><span class="t" data-ru="ПРАКТИЧЕСКАЯ АРЕНА" data-en="HANDS-ON ARENA">AMALIY ARENA</span></div>
-    <h2 data-ru="Студия кибер-формы" data-en="Cyber-Form Studio">Cyber-Form Studio</h2>
-    <p class="lede" data-ru="Форма с валидацией в реальном времени." data-en="A form with real-time validation.">Real-vaqt validatsiyali forma.</p>
+    <h2 data-ru="Лаборатория записи" data-en="Booking State Lab">Booking State Lab</h2>
+    <p class="lede" data-ru="Свяжи карту с очередью и проверь цикл." data-en="Connect map to queue and test the cycle.">Xarita va navbatni ulab, to‘liq tsiklni sinash.</p>
     <div class="timer-box">
       <div class="timer-display" id="timerDisplay">25:00</div>
       <div class="timer-controls">
@@ -802,7 +804,7 @@ E = 14 * log2(94) ≈ 91 bit  // kuchli</code></pre>
     <div class="box" style="margin-top:16px;">
       <h3 data-ru="Пошаговый план лаборатории" data-en="Step-by-step Lab Checklist">Amaliyot Bosqichlari</h3>
       <ol style="margin-left:20px; line-height:1.7;">
-        <li data-ru="Regex" data-en="Regex">Regex</li><li data-ru="Entropiya" data-en="Entropiya">Entropiya</li><li data-ru="Sanitize" data-en="Sanitize">Sanitize</li><li data-ru="XSS test" data-en="XSS test">XSS test</li>
+        <li data-ru="Coordinates" data-en="Coordinates">Coordinates</li><li data-ru="State" data-en="State">State</li><li data-ru="Queue" data-en="Queue">Queue</li><li data-ru="Cancel" data-en="Cancel">Cancel</li>
       </ol>
     </div>
   </section>
@@ -815,17 +817,17 @@ E = 14 * log2(94) ≈ 91 bit  // kuchli</code></pre>
       <div class="box">
         <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">1-Bosqich · 4 Ball</div>
         <h3 data-ru="База / Синтаксис" data-en="Base / Syntax">Baza va Sintaksis</h3>
-        <p data-ru="Воспроизвести 3 regex." data-en="Reproduce 3 regex patterns.">3 regex qolipini takrorlash.</p>
+        <p data-ru="Воспроизвести машину состояний." data-en="Reproduce the 4-state machine.">Holat mashinasini 4 bosqichda takrorlash.</p>
       </div>
       <div class="box">
         <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">2-Bosqich · 4 Ball</div>
         <h3 data-ru="Инженерия / Проект" data-en="Engineering / Project">Amaliy Loyiha</h3>
-        <p data-ru="Добавить шкалу энтропии." data-en="Add an entropy meter.">Entropiya shkalasi qo‘shish.</p>
+        <p data-ru="Автоуменьшение очереди при отмене." data-en="Auto-decrease queue on cancel.">Bekor qilinganda navbatni avtomatik qisqartirish.</p>
       </div>
       <div class="box">
         <div class="tag" style="color:var(--accent-ink);" data-ru="2 балла" data-en="2 points">3-Bosqich · 2 Ball</div>
         <h3 data-ru="Кибер-Вызов / Защита" data-en="Cyber Challenge">Kiber-Chaqiruv</h3>
-        <p data-ru="Усилить защиту, проверив 3 XSS." data-en="Harden defence with 3 XSS tests.">3 XSS turini sinab himoyani kuchaytirish.</p>
+        <p data-ru="Резервный режим и крайние случаи." data-en="Offline fallback and edge cases.">Offline fallback va chekka holatlar himoyasi.</p>
       </div>
     </div>
     <div class="callout" style="margin-top:16px;">
@@ -960,9 +962,9 @@ function syncSlideToURL(push) {
 var currentSlide = getSlideFromURL();
 
 var TITLES = {
-  "uz": "35-dars: Formalar, Regex va Real-Vaqt Kiber-Validatsiya",
-  "ru": "Урок 35: Формы, Regex и кибер-валидация в реальном времени",
-  "en": "Lesson 35: Forms, Regex and Real-Time Cyber Validation"
+  "uz": "35-dars: Xarita, Navbat va Buyurtma Holati: Rezervatsiya Mantiqi",
+  "ru": "Урок 35: Карта, очередь и состояние записи: логика бронирования",
+  "en": "Lesson 35: Map, Queue and Booking State: Reservation Logic"
 };
 
 var NOTES = {

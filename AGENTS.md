@@ -301,16 +301,16 @@ Bular real xatolar, allaqachon tuzatilgan. Yangi sahifada takrorlanmasin:
 | 28 | 5-6 | 11 | Scratch Katta Yakuni: O'z Kiber-O'yiningni Yarat! (Mini Game Jam) | ✅ tayyor |
 | 28 | 10-11 | 11 | Multi-Agent Tizimlari: Supervisor va Worker Naqshlari (LangGraph & Message Routing) | ✅ tayyor |
 | 29 | 10-11 | 11 | Avtonom Kod Yozuvchi Agentlar: Coder, Critic va TDD Tsikli | ✅ tayyor |
-| 30 | 10-11 | 12 | Agentik Veb-Brauzing va Headless Avtomatlashtirish (DOM Pruning, Set-of-Mark, HITL) | ✅ tayyor |
+| 30 | 10-11 | 12 | Tavsiya Dvigateli: Reyting, Masofa va Narx bo‘yicha Ranking (Barbershop & Beauty) | ✅ tayyor |
 | 32 | 9 | 11 | WebRTC MediaStream va Jonli P2P Mesh: Video, Audio va Ekran Ulashish | ✅ tayyor |
 | 33 | 9 | 11 | SPA (Single Page Application) Asoslari va Client-Side Routing | ✅ tayyor |
-| 35 | 9 | 12 | Formalar, Regex va Real-Vaqt Kiber-Validatsiya (Entropy, XSS Sanitization) | ✅ tayyor |
+| 35 | 9 | 12 | Xarita, Navbat va Buyurtma Holati: Rezervatsiya Mantiqi (Barbershop & Beauty) | ✅ tayyor |
 | 32 | 7-8 | 11 | O'yin Fizikasi va Otishma Mexanikasi: Trigonometriya, Traektoriya va Zarrachalar | ✅ tayyor |
 | 33 | 7-8 | 11 | GTA 2D: Cyber City — Kiber-Shahar Ochiq Dunyo O'yini | ✅ tayyor |
-| 35 | 7-8 | 12 | Inventar va Buyumlar Tizimi: Drag-and-Drop, Artefaktlar va RPG Stats | ✅ tayyor |
+| 35 | 7-8 | 12 | Salon UX: Reyting, Izohlar, Chegirma va Chat (Barbershop & Beauty) | ✅ tayyor |
 | 34 | 7-8 | 12 | Qurollar va O'qlar Fizikasi: Trigonometriya va Traektoriya (Yangi: dars yo'l xaritasi slaydi) | ✅ tayyor |
 | 29 | 5-6 | 11 | Aqlli Shartlar: Agar... U Holda va Sezgirlik Bloklari (Magic Maze Game) | ✅ tayyor |
-| 30 | 5-6 | 12 | Vibecoding bilan Birinchi Veb Sahifam: Prompt → HTML → Deploy (Scratch emas) | ✅ tayyor |
+| 30 | 5-6 | 12 | Vibecoding bilan Salon Buyurtma Kartasi (Scratch emas) | ✅ tayyor |
 | 01 (Exp) | 10-11 / Senior | Tajribaviy | Kompyuter Asosiy Xotirasi: RAM, ROM, EPROM, DRAM, VRAM va Xotira Arxitekturasi (Floating Glassmorphism UI & Academic Reference Style) | ✅ tayyor |
 
 > - **2-Chorak Start (10-Hafta Barcha 4 Kohorta — Agentik Dasturlash va Avtonom Tizimlar):** Yangi chorak barcha sinflar uchun to'liq parallel ishlab chiqildi:

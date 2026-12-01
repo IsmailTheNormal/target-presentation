@@ -1,7 +1,7 @@
 # O'qituvchi Uchun Metodik Qo'llanma (Teacher Reading Guide)
 
-**Dars:** 30-dars · Vibecoding bilan Birinchi Veb Sahifam: Prompt → HTML → Deploy  
-**Kohorta:** 5–6-sinf (Junior Creators & Kiber-Gigiyena Track)  
+**Dars:** 30-dars · Tavsiya Dvigateli: Reyting, Masofa va Narx bo‘yicha Ranking  
+**Kohorta:** 10–11-sinf (Senior AI & Enterprise Kiberxavfsizlik Track)  
 **Hafta:** 12-hafta  
 **Davomiyligi:** 80 daqiqa (Juftlik blok (2 x 40 min))  
 

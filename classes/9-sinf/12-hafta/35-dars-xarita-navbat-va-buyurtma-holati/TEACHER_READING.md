@@ -1,7 +1,7 @@
 # O'qituvchi Uchun Metodik Qo'llanma (Teacher Reading Guide)
 
-**Dars:** 35-dars · Inventar va Buyumlar Tizimi: Drag-and-Drop va RPG Stats  
-**Kohorta:** 7–8-sinf (Game Dev, Interaktiv Veb & FUT Creator Track)  
+**Dars:** 35-dars · Xarita, Navbat va Buyurtma Holati: Rezervatsiya Mantiqi  
+**Kohorta:** 9-sinf (Junior Vibecoders, Full-Stack & DevOps Track)  
 **Hafta:** 12-hafta  
 **Davomiyligi:** 80 daqiqa (Juftlik blok (2 x 40 min))  
 

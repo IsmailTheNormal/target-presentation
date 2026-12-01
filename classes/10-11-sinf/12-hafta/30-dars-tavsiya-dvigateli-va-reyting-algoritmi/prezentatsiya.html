@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title data-ru="Урок 30: Агентный веб-браузинг и Headless-автоматизация" data-en="Lesson 30: Agentic Web Browsing & Headless Automation">30-dars: Agentik Veb-Brauzing va Headless Avtomatlashtirish</title>
+<title data-ru="Урок 30: Движок рекомендаций: рейтинг, расстояние и цена" data-en="Lesson 30: Recommendation Engine: Rating, Distance and Price Ranking">30-dars: Tavsiya Dvigateli: Reyting, Masofa va Narx bo‘yicha Ranking</title>
 <link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg">
 <link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32x32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
@@ -658,8 +658,8 @@ kbd {
   <!-- SLIDE 1: TITUL -->
   <section class="slide current" data-phase="Kirish|Введение|Intro" data-time="00:00–04:00">
     <div class="eyebrow"><span class="t" data-ru="10–11 класс · 12-Я НЕДЕЛЯ · УРОК 30" data-en="Grade 10–11 · WEEK 12 · LESSON 30">10–11-sinf · 12-HAFTA · 30-DARS</span></div>
-    <h1 class="display" data-ru="Агентный веб-браузинг и Headless-автоматизация" data-en="Agentic Web Browsing & Headless Automation">Agentik Veb-Brauzing va Headless Avtomatlashtirish</h1>
-    <p class="lede" data-ru="Агент читает страницу через Accessibility Tree и Set-of-Mark." data-en="An agent reads pages via the accessibility tree and Set-of-Mark.">Agent sahifani ko‘z bilan emas, Accessibility Tree va Set-of-Mark orqali o‘qiydi.</p>
+    <h1 class="display" data-ru="Движок рекомендаций: рейтинг, расстояние и цена" data-en="Recommendation Engine: Rating, Distance and Price Ranking">Tavsiya Dvigateli: Reyting, Masofa va Narx bo‘yicha Ranking</h1>
+    <p class="lede" data-ru="Система рекомендаций для барбершопов: взвешенный scoring, mock-данные и оценка." data-en="A recommender for barbershops: weighted scoring, mock data and evaluation.">Barbershop va salonlar uchun tavsiya tizimi: vaznli scoring, mock ma’lumot va baholash.</p>
     <div class="hero-split">
       <div class="box">
         <div class="tag" data-ru="Формат урока" data-en="Class Format">80 daqiqalik Juftlik Blok</div>
@@ -681,113 +681,105 @@ kbd {
     <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
       <div class="box" style="border-left:4px solid var(--accent);">
         <div class="tag" style="color:var(--accent-ink);" data-ru="Типичная ошибка" data-en="Common Pitfall">Xato Tahlili (Pitfall)</div>
-        <h3 data-ru="Ошибка: 1 МБ HTML в контексте" data-en="Pitfall: 1 MB HTML in context">Xato: 1 MB HTML kontekstga solindi</h3>
-        <p data-ru="В прошлом уроке весь HTML попал в контекст — токены иссякли." data-en="Last lesson sent the full HTML — tokens ran out.">O‘tgan darsda sahifa to‘liq HTML’i yuborilib, tokenlar tugagan.</p>
-        <pre class="code-block" style="margin-top:8px;"><code>// ❌ 1,000,000 belgi -> context overflow</code></pre>
+        <h3 data-ru="Ошибка: сортировка только по рейтингу" data-en="Pitfall: sorting by rating alone">Xato: faqat reyting bo‘yicha tartiblash</h3>
+        <p data-ru="Все пятизвёздочные салоны сверху — близкие и дешёвые не видны." data-en="All five-star shops on top — nearby, affordable ones get hidden.">Barcha 5 yulduzli salonlar tepada — yaqin va arzon muassasalar ko‘rinmaydi.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>// ❌ list.sort((a,b) => b.rating - a.rating)</code></pre>
       </div>
       <div class="box" style="border-left:4px solid var(--green);">
         <div class="tag" style="color:var(--green);" data-ru="Золотой стандарт" data-en="Golden Standard">Oltin Yechim (Best Practice)</div>
-        <h3 data-ru="Золотой стандарт: DOM Pruning" data-en="Golden standard: DOM Pruning">Oltin yechim: DOM Pruning</h3>
-        <p data-ru="Остаются только видимые интерактивные элементы — 5 КБ Tree." data-en="Keep only visible interactive elements — a 5 KB tree.">Faqat ko‘rinadigan interaktiv elementlar qoldirilib, 5 KB Tree olinadi.</p>
-        <pre class="code-block" style="margin-top:8px;"><code>const ax = await page.accessibility.snapshot();
-const clean = ax.nodes.filter(n => n.role === "button");</code></pre>
+        <h3 data-ru="Золотой стандарт: взвешенный scoring" data-en="Golden standard: weighted scoring">Oltin yechim: vaznli scoring</h3>
+        <p data-ru="Рейтинг 0.5 + близость 0.3 + цена 0.2 — одна формула." data-en="Rating 0.5 + proximity 0.3 + price 0.2 — one formula.">Reyting 0.5 + yaqinlik 0.3 + arzonlik 0.2 — bitta formula.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>score = rating*0.5*20 + (10-dist)*0.3*10 + (30-price)*0.2*5</code></pre>
       </div>
     </div>
     <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
       <div class="box">
         <div class="tag" data-ru="Блиц-контроль (30 сек)" data-en="30s Blitz Check">30s Blits-Nazorat</div>
-        <p data-ru="Почему Tree лучше HTML?" data-en="Why is the tree better than HTML?">Nega Accessibility Tree HTML’dan yaxshiroq?</p>
+        <p data-ru="Почему одной метрики мало?" data-en="Why is one metric not enough?">Nega bitta metrika yetarli emas?</p>
       </div>
       <div class="box">
         <div class="tag" data-ru="Мост к уроку" data-en="Bridge to Topic">Yangi Darsga Ko'prik</div>
-        <p data-ru="Меньше контекста — дешевле агент. Сегодня строим это." data-en="Less context means a cheaper agent — today we build it.">Kam kontekst — arzon va tez agent. Bugun shuni quraymiz.</p>
+        <p data-ru="Сегодня проверим формулу в рабочем приложении." data-en="Today we test the formula in the live app.">Bugun shu formulani ishchi ilovada sinaymiz.</p>
       </div>
     </div>
   </section>
 
-  <!-- SLIDE 3: Inson ko‘radi, agent tuzilmani o‘qiydi -->
+  <!-- SLIDE 3: Foydalanuvchi uchun qaysi salon eng yaxshi? -->
   <section class="slide" data-phase="Muammo|Проблема|Problem" data-time="10:00–13:00">
-    <div class="eyebrow"><span class="t" data-ru="HUMAN VS AGENT" data-en="HUMAN VS AGENT">INSON VS AGENT</span></div>
-    <h2 data-ru="Человек видит, агент читает структуру" data-en="Humans see, agents read structure">Inson ko‘radi, agent tuzilmani o‘qiydi</h2>
-    <p class="lede" data-ru="Человек нажимает на пиксели; агент опирается на DOM и роли." data-en="Humans click pixels; agents rely on the DOM and roles.">Inson pikselga bosadi; agent DOM va rollarga tayanadi.</p>
-    <p class="lede" data-ru="Веб-агент видит страницу как набор текста и ролей." data-en="A web agent sees a page as a set of text and roles.">Veb-agent sahifani matn va rollar jamlanmasi sifatida ko‘radi.</p><pre class="code-block" style="margin-top:14px;"><code>role=&quot;button&quot; name=&quot;Savat&quot; [ref=12]</code></pre>
+    <div class="eyebrow"><span class="t" data-ru="PRODUCT CASE" data-en="PRODUCT CASE">PRODUCT CASE</span></div>
+    <h2 data-ru="Какой салон лучше для пользователя?" data-en="Which salon is best for the user?">Foydalanuvchi uchun qaysi salon eng yaxshi?</h2>
+    <p class="lede" data-ru="Расстояние, цена и рейтинг могут противоречить друг другу." data-en="Distance, price and rating can conflict.">Masofa, narx va reyting bir-biriga qarama-qarshi bo‘lishi mumkin.</p>
+    <p class="lede" data-ru="«Самый высокий рейтинг» — не всегда верный ответ: салон может быть далеко." data-en="&quot;Highest rating&quot; is not always right — the shop may be far away.">Faqat &#x27;eng yuqori reyting&#x27; degan javob noto‘g‘ri — kerakli salon uzoqda bo‘lishi mumkin.</p>
   </section>
 
-  <!-- SLIDE 4: 1 MB HTML → 5 KB Tree -->
-  <section class="slide" data-phase="Arxitektura|Архитектура|Architecture" data-time="13:00–16:00">
-    <div class="eyebrow"><span class="t" data-ru="DOM PRUNING" data-en="DOM PRUNING">DOM PRUNING</span></div>
-    <h2 data-ru="1 МБ HTML → 5 КБ Tree" data-en="1 MB HTML → 5 KB Tree">1 MB HTML → 5 KB Tree</h2>
-    <p class="lede" data-ru="Скрипты, стили и скрытые элементы удаляются." data-en="Scripts, styles and hidden elements are stripped.">Skript, style va yashirin elementlar o‘chiriladi.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>const nodes = (await page.accessibility.snapshot()).nodes;
-const clean = nodes.filter(n =&gt; [&quot;button&quot;,&quot;link&quot;,&quot;textbox&quot;].includes(n.role));</code></pre>
+  <!-- SLIDE 4: Vaznli scoring formulasi -->
+  <section class="slide" data-phase="Formula|Формула|Formula" data-time="13:00–16:00">
+    <div class="eyebrow"><span class="t" data-ru="WEIGHTED SCORE" data-en="WEIGHTED SCORE">WEIGHTED SCORE</span></div>
+    <h2 data-ru="Формула взвешенного scoring" data-en="Weighted scoring formula">Vaznli scoring formulasi</h2>
+    <p class="lede" data-ru="Каждая метрика нормализуется 0..1 и умножается на вес." data-en="Each metric is normalised to 0..1 and multiplied by a weight.">Har metrika 0..1 ga normallashtirilib, vazn bilan ko‘paytiriladi.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>score = 0.5 * rating/5 + 0.3 * (1-dist/10) + 0.2 * (1-price/30)
+// 10 ballik ko&#x27;rinish: score * 10</code></pre>
   </section>
 
-  <!-- SLIDE 5: Elementlarga raqam qo‘yish -->
-  <section class="slide" data-phase="Vizual|Визуальное|Visual" data-time="16:00–19:00">
-    <div class="eyebrow"><span class="t" data-ru="SET-OF-MARK" data-en="SET-OF-MARK">SET-OF-MARK</span></div>
-    <h2 data-ru="Нумерация элементов" data-en="Numbering elements">Elementlarga raqam qo‘yish</h2>
-    <p class="lede" data-ru="Каждый кликабельный элемент получает рамку и номер." data-en="Each clickable element gets a box and number.">Har bosiladigan element ramka va raqam oladi.</p>
-    <p class="lede" data-ru="Скриншот → метки → команда «нажми 12» → новое наблюдение." data-en="Screenshot → labels → &quot;click 12&quot; → re-observe.">Skrinshot → yorliqlar → agent «12-bosish» buyrug‘i → qayta kuzatish.</p><pre class="code-block" style="margin-top:14px;"><code>await page.click(&quot;[som=12]&quot;);</code></pre>
+  <!-- SLIDE 5: 10 ta salonlik mock ma’lumot -->
+  <section class="slide" data-phase="Mock|Mock|Mock" data-time="16:00–19:00">
+    <div class="eyebrow"><span class="t" data-ru="TEST DATA" data-en="TEST DATA">TEST DATA</span></div>
+    <h2 data-ru="10 салонов в mock-данных" data-en="10 salons of mock data">10 ta salonlik mock ma’lumot</h2>
+    <p class="lede" data-ru="Каждый салон: имя, район, координаты, рейтинг, цена, услуги." data-en="Each salon: name, district, coordinates, rating, price, services.">Har salon: nomi, tumani, koordinata, reyting, narx, xizmatlar.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>{ id:1, name:&#x27;Target Barbershop&#x27;, rating:4.9,
+  price:12, dist:1.2, lat:41.337, lng:69.284,
+  services:[&#x27;Soch olishtirish&#x27;,&#x27;Soqol&#x27;] }</code></pre>
   </section>
 
-  <!-- SLIDE 6: Kuzat → reja → harakat → qayta kuzat -->
-  <section class="slide" data-phase="Tsikl|Цикл|Loop" data-time="19:00–22:00">
-    <div class="eyebrow"><span class="t" data-ru="REACT" data-en="REACT">REACT</span></div>
-    <h2 data-ru="Наблюдение → план → действие → повтор" data-en="Observe → plan → act → repeat">Kuzat → reja → harakat → qayta kuzat</h2>
-    <p class="lede" data-ru="На каждой итерации читается новое дерево." data-en="A fresh tree is read on each iteration.">Har iteratsiyada yangi tree o‘qiladi.</p>
-    <pre class="code-block" style="margin-top:14px;"><code>while (step &lt; MAX_ITER) {
-  const tree = prune(await page.snapshot());
-  const act = await llm.plan(tree, goal);
-  await execute(act);
-}</code></pre>
+  <!-- SLIDE 6: Qidiruv va toifa filtri -->
+  <section class="slide" data-phase="Filtr|Фильтр|Filter" data-time="19:00–22:00">
+    <div class="eyebrow"><span class="t" data-ru="QUERY PIPELINE" data-en="QUERY PIPELINE">QUERY PIPELINE</span></div>
+    <h2 data-ru="Поиск и фильтр по категории" data-en="Search and category filter">Qidiruv va toifa filtri</h2>
+    <p class="lede" data-ru="filter() → sort() → render(): трёхэтапный конвейер." data-en="filter() → sort() → render(): a three-stage pipeline.">filter() → sort() → render(): uch bosqichli konveyer.</p>
+    <pre class="code-block" style="margin-top:14px;"><code>list = SALONS.filter(s =&gt;
+  (cat===&#x27;all&#x27; || s.cat===cat) &amp;&amp;
+  s.name.toLowerCase().includes(query)
+).sort((a,b)=&gt;score(b)-score(a));</code></pre>
   </section>
 
-  <!-- SLIDE 7: Past va yuqori daraja -->
-  <section class="slide" data-phase="Vositalar|Инструменты|Tooling" data-time="22:00–25:00">
-    <div class="eyebrow"><span class="t" data-ru="PLAYWRIGHT / BROWSER-USE" data-en="PLAYWRIGHT / BROWSER-USE">PLAYWRIGHT / BROWSER-USE</span></div>
-    <h2 data-ru="Низкий и высокий уровень" data-en="Low and high level">Past va yuqori daraja</h2>
-    <p class="lede" data-ru="Playwright — точные действия, Browser-Use — работа по цели." data-en="Playwright gives precise actions; Browser-Use works by goal.">Playwright aniq harakat, Browser-Use maqsad asosida ishlaydi.</p>
-    <p class="lede" data-ru="Задача: «Собери цены магазина» — агент сам строит план." data-en="Task: &quot;Collect shop prices&quot; — the agent plans itself.">Vazifa: «Do‘kon narxlarini yig‘» — agent o‘zi reja tuzadi.</p><pre class="code-block" style="margin-top:14px;"><code>await browserUse.run(&quot;Collect 3 laptop prices into JSON&quot;);</code></pre>
+  <!-- SLIDE 7: Tavsiya sifatini qanday o‘lchash? -->
+  <section class="slide" data-phase="Evals|Evals|Evals" data-time="22:00–25:00">
+    <div class="eyebrow"><span class="t" data-ru="QUALITY" data-en="QUALITY">QUALITY</span></div>
+    <h2 data-ru="Как измерить качество рекомендаций?" data-en="How do we measure recommendation quality?">Tavsiya sifatini qanday o‘lchash?</h2>
+    <p class="lede" data-ru="Есть ли выбранный салон в топ-3? — Precision@3." data-en="Is the chosen salon in the top 3? — Precision@3.">Top-3 ichida foydalanuvchi tanlagan salon bormi? — Precision@3.</p>
+    <p class="lede" data-ru="Cold start: у нового пользователя нет истории — опираемся на геолокацию." data-en="Cold start: no history for a new user — rely on location.">Cold start: yangi foydalanuvchida tarix yo‘q — demografik va joylashuvga tayanish.</p>
   </section>
 
-  <!-- SLIDE 8: CAPTCHA da to‘xtash -->
-  <section class="slide" data-phase="HITL|HITL|HITL" data-time="25:00–28:00">
-    <div class="eyebrow"><span class="t" data-ru="HUMAN IN THE LOOP" data-en="HUMAN IN THE LOOP">INSON ARALASHUVI</span></div>
-    <h2 data-ru="Остановка на CAPTCHA" data-en="Stop on CAPTCHA">CAPTCHA da to‘xtash</h2>
-    <p class="lede" data-ru="Агент зовёт человека, если не может пройти препятствие." data-en="The agent calls a human when it cannot pass a barrier.">Agent chiqa olmaydigan to‘siqda insonni chaqiradi.</p>
-    <p class="lede" data-ru="Перед всеми опасными действиями требуется подтверждение." data-en="All risky actions require approval first.">Barcha xavfli harakatlar oldidan tasdiqlash so‘raladi.</p>
+  <!-- SLIDE 8: Reyting va narx manipulyatsiyasi -->
+  <section class="slide" data-phase="Xavf|Риск|Risk" data-time="25:00–28:00">
+    <div class="eyebrow"><span class="t" data-ru="ETHICS" data-en="ETHICS">ETHICS</span></div>
+    <h2 data-ru="Манипуляция рейтингом и ценой" data-en="Rating and price manipulation">Reyting va narx manipulyatsiyasi</h2>
+    <p class="lede" data-ru="Фейковые отзывы и реклама дешёвого салона портят рекомендацию." data-en="Fake reviews and 'cheapest' ads corrupt recommendations.">Soxta izohlar va 'eng arzon' reklamasi tavsiyani buzadi.</p>
+    <p class="lede" data-ru="Подтверждение отзывов, проверка цен и контроль пользователя." data-en="Verify reviews, validate prices and keep user control.">Izohlarni tasdiqlash, narxning haqiqiyligini tekshirish va foydalanuvchi nazorati.</p>
   </section>
 
-  <!-- SLIDE 9: Hujum sahifadan keladi -->
-  <section class="slide" data-phase="Xavf|Риск|Risk" data-time="28:00–31:00">
-    <div class="eyebrow"><span class="t" data-ru="PROMPT INJECTION" data-en="PROMPT INJECTION">PROMPT INJECTION</span></div>
-    <h2 data-ru="Атака приходит со страницы" data-en="The attack comes from the page">Hujum sahifadan keladi</h2>
-    <p class="lede" data-ru="Скрытый текст пытается дать агенту команду." data-en="Hidden text tries to command the agent.">Yashirin matn agentga buyruq berishga urinadi.</p>
-    <p class="lede" data-ru="Текст страницы — недоверенные данные; инструкции — отдельный канал." data-en="Page text is untrusted data; instructions are a separate channel.">Sahifa matni — ishonchsiz ma’lumot; ko‘rsatmalar alohida kanal.</p>
-  </section>
-
-  <!-- SLIDE 10: O‘z veb-agentingni sinab ko‘r -->
-  <section class="slide" data-phase="Arena|Арена|Arena" data-time="31:00–34:00">
+  <!-- SLIDE 9: O‘z scoring formulangni sinab ko‘r -->
+  <section class="slide" data-phase="Arena|Арена|Arena" data-time="28:00–31:00">
     <div class="eyebrow"><span class="t" data-ru="LAB" data-en="LAB">LAB</span></div>
-    <h2 data-ru="Протестируй своего агента" data-en="Test your own agent">O‘z veb-agentingni sinab ko‘r</h2>
-    <p class="lede" data-ru="Цель: собрать цены 3 товаров в JSON." data-en="Goal: collect 3 product prices into JSON.">Maqsad: 3 mahsulot narxini JSON qilib yig‘ish.</p>
-    <p class="lede" data-ru="DOM pruning → метки → MAX_ITER=8 → JSON + trace." data-en="DOM pruning → labels → MAX_ITER=8 → JSON + trace.">DOM pruning → Set-of-Mark → MAX_ITER=8 → JSON + trace.</p>
+    <h2 data-ru="Протестируй свою формулу" data-en="Test your own scoring formula">O‘z scoring formulangni sinab ko‘r</h2>
+    <p class="lede" data-ru="Сравни 4 режима сортировки в приложении." data-en="Compare 4 sort modes in the app.">Ilovadagi sort menyusida 4 xil tartiblashni solishtir.</p>
+    <p class="lede" data-ru="Приложение: ../../../projects/barbershop/index.html — промокод BEAUTY10, карта, очередь и отзывы." data-en="App: ../../../projects/barbershop/index.html — promo BEAUTY10, map, queue and reviews.">Ilova: ../../../projects/barbershop/index.html — PROMO kodi BEAUTY10, xarita, navbat va izohlar.</p>
   </section>
 
   <!-- SLIDE QUIZ -->
   <section class="slide" data-phase="Interaktiv Test|Тест|Interactive Quiz" data-time="40:00–50:00">
     <div class="eyebrow"><span class="t" data-ru="КИБЕР-ТЕСТ · ПРОВЕРКА ПОНИМАНИЯ" data-en="CYBER QUIZ · KNOWLEDGE CHECK">KIBER-TEST · BILIMNI TEKSHIRISH</span></div>
-    <h2 data-ru="Чем 5 КБ Tree лучше 1 МБ HTML?" data-en="How is a 5 KB tree better than 1 MB HTML?">5 KB Tree 1 MB HTML’dan nima bilan yaxshi?</h2>
+    <h2 data-ru="Если вес рейтинга 0.5, какая метрика главнее?" data-en="If rating weight is 0.5, which metric matters most?">Reyting og‘irligi 0.5 bo‘lsa, 3 ta metrikadan qaysi eng muhim?</h2>
     <div class="quiz-box">
       <div class="quiz-options">
-        <button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="Только дизайн" data-en="Only design">Faqat dizayn</button><button type="button" class="quiz-opt correct" onclick="checkQuiz(this)" data-ru="Меньше токенов и ошибок" data-en="Fewer tokens and errors">Kam token, kam xato</button><button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="Лучше видны цвета" data-en="Better colours">Rang yaxshi ko‘rinadi</button>
+        <button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="Расстояние" data-en="Distance">Masofa</button><button type="button" class="quiz-opt correct" onclick="checkQuiz(this)" data-ru="Рейтинг" data-en="Rating">Reyting</button><button type="button" class="quiz-opt" onclick="checkQuiz(this)" data-ru="Цена" data-en="Price">Narx</button>
       </div>
       <div class="quiz-feedback" id="quizFeedback"></div>
       <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
         <button type="button" class="dock-btn" onclick="toggleQuizReveal()" data-ru="Показать решение (R)" data-en="Reveal Solution (R)">Yechimni ko'rish (R)</button>
       </div>
       <div class="quiz-reveal" id="quizReveal" hidden>
-        <p data-ru="Верно: маленький контекст дешевле и надёжнее." data-en="Correct: a small structured context is cheaper and more reliable.">To‘g‘ri: kichik tuzilmalı kontekst arzon va ishonchli.</p>
+        <p data-ru="Верно: 0.5 > 0.3 и 0.2 — рейтинг имеет наибольший вес." data-en="Correct: 0.5 > 0.3 and 0.2 — rating has the largest weight.">To‘g‘ri: 0.5 > 0.3 va 0.2 — reyting eng katta vaznga ega.</p>
       </div>
     </div>
   </section>
@@ -795,8 +787,8 @@ const clean = nodes.filter(n =&gt; [&quot;button&quot;,&quot;link&quot;,&quot;te
   <!-- SLIDE PRACTICE -->
   <section class="slide" data-phase="Amaliyot|Практика|Hands-on Lab" data-time="50:00–75:00">
     <div class="eyebrow"><span class="t" data-ru="ПРАКТИЧЕСКАЯ АРЕНА" data-en="HANDS-ON ARENA">AMALIY ARENA</span></div>
-    <h2 data-ru="Арена Headless" data-en="Headless Arena">Headless Arena</h2>
-    <p class="lede" data-ru="Создай агента и экспортируй trace." data-en="Build an agent and export its trace.">Agent yaratib, trace eksport qilish.</p>
+    <h2 data-ru="Лаборатория рекомендаций" data-en="Recommendation Lab">Recommendation Lab</h2>
+    <p class="lede" data-ru="Протестируй формулу в приложении и сравни результаты." data-en="Test the formula in the app and compare results.">Scoring formulasini ilovada sinab natijani taqqoslash.</p>
     <div class="timer-box">
       <div class="timer-display" id="timerDisplay">25:00</div>
       <div class="timer-controls">
@@ -807,7 +799,7 @@ const clean = nodes.filter(n =&gt; [&quot;button&quot;,&quot;link&quot;,&quot;te
     <div class="box" style="margin-top:16px;">
       <h3 data-ru="Пошаговый план лаборатории" data-en="Step-by-step Lab Checklist">Amaliyot Bosqichlari</h3>
       <ol style="margin-left:20px; line-height:1.7;">
-        <li data-ru="DOM pruning" data-en="DOM pruning">DOM pruning</li><li data-ru="Set-of-Mark" data-en="Set-of-Mark">Set-of-Mark</li><li data-ru="MAX_ITER" data-en="MAX_ITER">MAX_ITER</li><li data-ru="JSON + trace" data-en="JSON + trace">JSON + trace</li>
+        <li data-ru="Normalisation" data-en="Normalisation">Normalisation</li><li data-ru="Weights" data-en="Weights">Weights</li><li data-ru="filter + sort" data-en="filter + sort">filter + sort</li><li data-ru="Precision@3" data-en="Precision@3">Precision@3</li>
       </ol>
     </div>
   </section>
@@ -820,17 +812,17 @@ const clean = nodes.filter(n =&gt; [&quot;button&quot;,&quot;link&quot;,&quot;te
       <div class="box">
         <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">1-Bosqich · 4 Ball</div>
         <h3 data-ru="База / Синтаксис" data-en="Base / Syntax">Baza va Sintaksis</h3>
-        <p data-ru="Воспроизвести DOM Pruning." data-en="Reproduce DOM Pruning.">DOM Pruning formulasini takrorlash.</p>
+        <p data-ru="Воспроизвести формулу scoring." data-en="Reproduce the scoring formula.">Vaznli scoring formulasini takrorlash.</p>
       </div>
       <div class="box">
         <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">2-Bosqich · 4 Ball</div>
         <h3 data-ru="Инженерия / Проект" data-en="Engineering / Project">Amaliy Loyiha</h3>
-        <p data-ru="Добавить Set-of-Mark на сайт." data-en="Add Set-of-Mark to a site.">Set-of-Mark yorliqlarini saytga qo‘shish.</p>
+        <p data-ru="Добавить сортировку с вашими весами." data-en="Add a sort mode with your own weights.">O‘z vaznlaringiz bilan yangi sort qo‘shing.</p>
       </div>
       <div class="box">
         <div class="tag" style="color:var(--accent-ink);" data-ru="2 балла" data-en="2 points">3-Bosqich · 2 Ball</div>
         <h3 data-ru="Кибер-Вызов / Защита" data-en="Cyber Challenge">Kiber-Chaqiruv</h3>
-        <p data-ru="Добавить защиту и HITL." data-en="Add injection defence and HITL.">Prompt Injection himoyasi va HITL qo‘shish.</p>
+        <p data-ru="Защита от фейковых отзывов." data-en="Guard against fake reviews and price manipulation.">Soxta izoh va narx manipulyatsiyasiga qarshi himoya yozing.</p>
       </div>
     </div>
     <div class="callout" style="margin-top:16px;">
@@ -965,9 +957,9 @@ function syncSlideToURL(push) {
 var currentSlide = getSlideFromURL();
 
 var TITLES = {
-  "uz": "30-dars: Agentik Veb-Brauzing va Headless Avtomatlashtirish",
-  "ru": "Урок 30: Агентный веб-браузинг и Headless-автоматизация",
-  "en": "Lesson 30: Agentic Web Browsing & Headless Automation"
+  "uz": "30-dars: Tavsiya Dvigateli: Reyting, Masofa va Narx bo‘yicha Ranking",
+  "ru": "Урок 30: Движок рекомендаций: рейтинг, расстояние и цена",
+  "en": "Lesson 30: Recommendation Engine: Rating, Distance and Price Ranking"
 };
 
 var NOTES = {
@@ -1029,11 +1021,6 @@ var NOTES = {
     ],
     [
       "Slayd 12 tahlili",
-      "Asosiy tushunchalarni tushuntiring.",
-      "Doskada ko'rsating va savol-javob qiling."
-    ],
-    [
-      "Slayd 13 tahlili",
       "Asosiy tushunchalarni tushuntiring.",
       "Doskada ko'rsating va savol-javob qiling."
     ]
@@ -1098,11 +1085,6 @@ var NOTES = {
       "Анализ слайда 12",
       "Объясните ключевые концепции темы.",
       "Продемонстрируйте пример на доске."
-    ],
-    [
-      "Анализ слайда 13",
-      "Объясните ключевые концепции темы.",
-      "Продемонстрируйте пример на доске."
     ]
   ],
   "en": [
@@ -1163,11 +1145,6 @@ var NOTES = {
     ],
     [
       "Slide 12 Breakdown",
-      "Explain core principles clearly.",
-      "Demonstrate example on the board."
-    ],
-    [
-      "Slide 13 Breakdown",
       "Explain core principles clearly.",
       "Demonstrate example on the board."
     ]

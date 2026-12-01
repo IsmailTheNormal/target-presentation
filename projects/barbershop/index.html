@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-ru="Target Beauty — рекомендации и запись" data-en="Target Beauty — Recommendations & Booking">Target Beauty — Tavsiya va buyurtma tizimi</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#12243d;--ink2:#334155;--gold:#be995b;--cream:#f8f6f0;--card:#fff;--line:#e2e8f0;--green:#16a34a;--red:#dc2626;--shadow:0 10px 40px rgba(18,36,61,.10)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:500;background:#12243d;color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:20px}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--gold);display:grid;place-items:center;color:#12243d;font-size:19px}
+.dock{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 13px;font-weight:600}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);color:#fff;border-color:var(--gold)}
+button.ghost{background:transparent;color:#fff;border-color:#ffffff55}
+button.small{padding:5px 10px;font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 70px}
+.hero{background:linear-gradient(135deg,#12243d,#25456b);color:#fff;border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,4vw,44px);line-height:1.15}
+.hero p{margin:0;opacity:.85;max-width:720px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stat{background:#ffffff18;border:1px solid #ffffff30;border-radius:999px;padding:6px 14px;font-size:13px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+input[type=search],select,input[type=date],input[type=time],input[type=text]{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);min-width:0}
+input[type=search]{flex:1;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:6px 0 4px;font-size:19px}
+.meta{color:var(--ink2);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{background:#eef2f7;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.tag.gold{background:#f7ecd8;color:#8a651f}.tag.green{background:#dcfce7;color:#166534}
+.stars{color:#d97706;font-weight:800}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.big{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin:18px 0}
+#map{height:380px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#e5e7eb}
+.panel h2{margin:0 0 10px;font-size:20px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.queue{display:flex;align-items:center;gap:10px;background:#f1f5f9;border-radius:12px;padding:10px 14px;margin:8px 0}
+.qnum{width:38px;height:38px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:800}
+.list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+.msg{border-radius:12px;padding:8px 12px;max-width:80%;font-size:14px}
+.msg.me{background:#dbeafe;align-self:flex-end}.msg.them{background:#f1f5f9;align-self:flex-start}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto;background:#f8fafc;border-radius:12px;padding:10px}
+.review{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.modal{position:fixed;inset:0;background:#12243dcc;display:none;place-items:center;z-index:1000;padding:16px}
+.modal.open{display:grid}
+.modal .box{background:#fff;border-radius:18px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
+.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px}
+.hint{font-size:13px;color:var(--ink2)}
+.empty{padding:20px;text-align:center;color:var(--ink2)}
+footer{text-align:center;padding:24px;color:var(--ink2);font-size:13px}
+@media(max-width:800px){.big{grid-template-columns:1fr}#map{height:300px}.hero{padding:20px}}
+@media print{header,.toolbar,.dock{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">✂</span><span data-ru="Target Beauty" data-en="Target Beauty">Target Beauty</span></div>
+  <div class="dock">
+    <button class="ghost small" onclick="setLang('uz')">UZ</button>
+    <button class="ghost small" onclick="setLang('ru')">RU</button>
+    <button class="ghost small" onclick="setLang('en')">EN</button>
+    <button class="ghost small" onclick="resetDemo()" data-ru="Сброс демо" data-en="Reset demo">Demoni qayta boshlash</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-ru="Найди мастера, запишись и иди" data-en="Find a master, book and go">Usta top, buyurtma ber, navbatga tush</h1>
+    <p data-ru="Рекомендации по рейтингу, расстоянию и цене. Карта, очередь, отзывы, скидки и чат с мастером — всё в одном месте." data-en="Recommendations by rating, distance and price. Map, queue, reviews, discounts and chat with your barber — all in one place.">Reyting, masofa va narx bo‘yicha tavsiyalar. Xarita, navbat, izohlar, chegirmalar va usta bilan chat — hammasi bir joyda.</p>
+    <div class="stats">
+      <span class="stat" data-ru="10 салонов" data-en="10 salons">10 ta salon</span>
+      <span class="stat" data-ru="3 категории" data-en="3 categories">3 toifa</span>
+      <span class="stat" data-ru="Онлайн-очередь" data-en="Online queue">Onlayn navbat</span>
+      <span class="stat" data-ru="Чат с мастером" data-en="Chat with master">Usta bilan chat</span>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <input type="search" id="search" oninput="render()" data-placeholder-ru="Поиск по названию или району..." data-placeholder-en="Search by name or district..." placeholder="Nomi yoki tumani bo‘yicha qidirish..." >
+    <select id="cat" onchange="render()">
+      <option value="all" data-ru="Все категории" data-en="All categories">Barcha toifalar</option>
+      <option value="barbershop" data-ru="Барбершоп" data-en="Barbershop">Barbershop</option>
+      <option value="manicure" data-ru="Маникюр" data-en="Manicure">Manikur</option>
+      <option value="pedicure" data-ru="Педикюр" data-en="Pedicure">Pedikyur</option>
+    </select>
+    <select id="sort" onchange="render()">
+      <option value="score" data-ru="Лучшая рекомендация" data-en="Best recommendation">Eng yaxshi tavsiya</option>
+      <option value="rating" data-ru="По рейтингу" data-en="By rating">Reyting bo‘yicha</option>
+      <option value="distance" data-ru="Ближе" data-en="Nearest">Eng yaqin</option>
+      <option value="price" data-ru="Дешевле" data-en="Cheapest">Arzonroq</option>
+    </select>
+    <input type="text" id="promo" placeholder="PROMO" data-placeholder-ru="Промокод" data-placeholder-en="Promo code" style="width:110px">
+    <button onclick="applyPromo()" data-ru="Применить" data-en="Apply">Qo‘llash</button>
+  </div>
+  <p class="hint" id="promoMsg" data-ru="Промокод BEAUTY10 даёт скидку 10%." data-en="Promo code BEAUTY10 gives 10% off.">BEAUTY10 promokodi 10% chegirma beradi.</p>
+
+  <div class="big">
+    <div class="panel">
+      <h2 data-ru="Карта салонов" data-en="Salon map">Salonlar xaritasi</h2>
+      <div id="map"></div>
+      <p class="hint" data-ru="Метки показывают реальные адреса в Ташкенте. Нажмите на метку, чтобы выбрать салон." data-en="Markers show real addresses in Tashkent. Tap a marker to select a salon.">Belgilar Toshkentdagi haqiqiy manzillarni ko‘rsatadi. Salonni tanlash uchun belgini bosing.</p>
+    </div>
+    <div class="panel">
+      <h2 data-ru="Моя запись и очередь" data-en="My booking & queue">Mening buyurtmam va navbatim</h2>
+      <div id="booking"></div>
+      <h2 style="margin-top:18px" data-ru="Чат с мастером" data-en="Chat with master">Usta bilan chat</h2>
+      <div class="chat" id="chat"></div>
+      <div class="row">
+        <input type="text" id="chatInput" style="flex:1" data-placeholder-ru="Напишите сообщение..." data-placeholder-en="Type a message..." placeholder="Xabar yozing...">
+        <button class="primary" onclick="sendChat()" data-ru="Отправить" data-en="Send">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
+  <h2 data-ru="Рекомендуем вам" data-en="Recommended for you">Sizga tavsiya etamiz</h2>
+  <p class="hint" data-ru="Оценка = рейтинг × 0.5 + близость × 0.3 + низкая цена × 0.2" data-en="Score = rating × 0.5 + proximity × 0.3 + low price × 0.2">Bahо = reyting × 0,5 + yaqinlik × 0,3 + arzonlik × 0,2</p>
+  <div class="grid" id="cards"></div>
+</main>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+
+<footer data-ru="Target International School · Vibecoding · Демо-данные для обучения" data-en="Target International School · Vibecoding · Demo data for learning">Target International School · Vibecoding · O‘quv uchun demo ma’lumotlar</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onerror="window.NO_LEAFLET=true"></script>
+<script>
+// ---------- I18N ----------
+var DICT = {
+  uz:{book:'Buyurtma berish',cancel:'Bekor qilish',queue:'Navbat',review:'Izoh yozish',noBooking:'Hali buyurtma yo‘q. Pastdan salon tanlang.',
+      confirmed:'Buyurtma tasdiqlandi!',cancelled:'Buyurtma bekor qilindi.',rating:'bahо',reviews:'izoh',offers:'Maxsus taklif',distance:'km',
+      your:'Siz',master:'Usta',done:'Tayyor',send:'Yuborish',reviewTitle:'Izoh va bahо',submit:'Yuborish',time:'Vaqt',service:'Xizmat',queuePos:'Navbat o‘rni'},
+  ru:{book:'Записаться',cancel:'Отменить',queue:'Очередь',review:'Оставить отзыв',noBooking:'Записи пока нет. Выберите салон ниже.',
+      confirmed:'Запись подтверждена!',cancelled:'Запись отменена.',rating:'оценка',reviews:'отзывов',offers:'Спецпредложение',distance:'км',
+      your:'Вы',master:'Мастер',done:'Готово',send:'Отправить',reviewTitle:'Отзыв и оценка',submit:'Отправить',time:'Время',service:'Услуга',queuePos:'Позиция в очереди'},
+  en:{book:'Book',cancel:'Cancel',queue:'Queue',review:'Leave review',noBooking:'No booking yet. Choose a salon below.',
+      confirmed:'Booking confirmed!',cancelled:'Booking cancelled.',rating:'rating',reviews:'reviews',offers:'Special offer',distance:'km',
+      your:'You',master:'Master',done:'Done',send:'Send',reviewTitle:'Review & rating',submit:'Submit',time:'Time',service:'Service',queuePos:'Queue position'}
+};
+var lang='uz';
+function T(k){return (DICT[lang]||DICT.uz)[k]||k}
+function setLang(l){lang=l;document.querySelectorAll('[data-ru]').forEach(function(el){var t=el.getAttribute('data-'+l);if(t)el.textContent=t});
+  document.querySelectorAll('[data-placeholder-'+l+']').forEach(function(el){el.placeholder=el.getAttribute('data-placeholder-'+l)});render();renderBooking();renderChat()}
+['uz','ru','en'].forEach(function(l){document.addEventListener('DOMContentLoaded',function(){})});
+
+// ---------- MOCK DATA ----------
+var SALONS=[
+ {id:1,name:'Target Barbershop',cat:'barbershop',district:'Yunusobod',address:'18A Amir Temur ko‘chasi',lat:41.3370,lng:69.2840,rating:4.9,reviews:128,price:12,dist:1.2,offer:'Birinchi soch olishtirish — 20%',master:'Aziz',queue:2,services:['Soch olishtirish','Soqol','Bola soch']},
+ {id:2,name:'Golden Blade',cat:'barbershop',district:'Toshkent sh., Yakkasaroy',address:'45 Bobur ko‘chasi',lat:41.2980,lng:69.2580,rating:4.7,reviews:94,price:15,dist:3.4,offer:'Hafta ichi 15% chegirma',master:'Rustam',queue:4,services:['Klassik soch','Fade','Soqol']},
+ {id:3,name:'Nail Studio LUNA',cat:'manicure',district:'Mirzo Ulug‘bek',address:'7 University bulvari',lat:41.3440,lng:69.2910,rating:4.8,reviews:76,price:18,dist:2.1,offer:'Manikur + pedikyur 25%',master:'Malika',queue:1,services:['Manikur','Gel lak','Fransuz']},
+ {id:4,name:'Cherry Nails',cat:'manicure',district:'Shayxontohur',address:'12 Navoiy ko‘chasi',lat:41.3110,lng:69.2450,rating:4.6,reviews:61,price:16,dist:4.0,offer:'Ikkinchi xizmat 50%',master:'Dildora',queue:3,services:['Manikur','Dizayn','Parafin']},
+ {id:5,name:'Smart Cut',cat:'barbershop',district:'Chilonzor',address:'9 Bunyodkor ko‘chasi',lat:41.3060,lng:69.2230,rating:4.5,reviews:210,price:10,dist:5.2,offer:'Har 5-buyurtma bepul',master:'Javlon',queue:6,services:['Soch','Soqol','Bola']},
+ {id:6,name:'Royal Foot',cat:'pedicure',district:'Sergili',address:'33 Farg‘ona yo‘li',lat:41.3600,lng:69.3350,rating:4.9,reviews:88,price:20,dist:6.1,offer:'Pedikyur 30% chegirma',master:'Nodira',queue:0,services:['Pedikyur','SPA','Oyoq massaji']},
+ {id:7,name:'Fresh Look',cat:'manicure',district:'Mirobod',address:'5 Sharq ko‘chasi',lat:41.3170,lng:69.2840,rating:4.4,reviews:45,price:14,dist:2.8,offer:'Do‘stingiz bilan 20%',master:'Sevara',queue:2,services:['Manikur','Gel','Dizayn']},
+ {id:8,name:'Barber Point',cat:'barbershop',district:'Yunusobod',address:'2 Qo‘ylik ko‘chasi',lat:41.3490,lng:69.2790,rating:4.3,reviews:39,price:9,dist:1.8,offer:'Arzon soch 9$',master:'Sardor',queue:1,services:['Soch','Soqol']},
+ {id:9,name:'Silk Spa & Pedi',cat:'pedicure',district:'Toshkent sh., Yakkasaroy',address:'18 Rakat ko‘chasi',lat:41.3010,lng:69.2670,rating:4.7,reviews:112,price:22,dist:3.9,offer:'SPA + pedikyur komplekt',master:'Gulnoza',queue:3,services:['Pedikyur','SPA','Massaj']},
+ {id:10,name:'Style Lab',cat:'barbershop',district:'Mirzo Ulug‘bek',address:'44 Buyuk Ipak Yo‘li',lat:41.3400,lng:69.3200,rating:4.6,reviews:77,price:13,dist:4.4,offer:'Tug‘ilgan kunida 30%',master:'Bekzod',queue:5,services:['Soch','Fade','Bola']}
+];
+var KEY='target_beauty_state';
+var state=JSON.parse(localStorage.getItem(KEY)||'{}');
+if(!state.bookings)state.bookings={};
+if(!state.reviews)state.reviews={};
+if(!state.chats)state.chats={};
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function resetDemo(){localStorage.removeItem(KEY);state={bookings:{},reviews:{},chats:{}};save();render();renderBooking();renderChat();drawMap()}
+
+var promo=false;
+function applyPromo(){var v=document.getElementById('promo').value.trim().toUpperCase();promo=(v==='BEAUTY10');
+  document.getElementById('promoMsg').textContent=promo?(lang==='ru'?'Промокод применён: −10%':lang==='en'?'Promo applied: −10%':'Promokod qo‘llandi: −10%'):(lang==='ru'?'Неверный промокод':lang==='en'?'Invalid promo code':'Promokod noto‘g‘ri');render()}
+
+function score(s){return s.rating*0.5*20 + (10-s.dist)*0.3*10 + (30-s.price)*0.2*5}
+function render(){
+  var q=document.getElementById('search').value.toLowerCase();
+  var cat=document.getElementById('cat').value;
+  var sort=document.getElementById('sort').value;
+  var list=SALONS.filter(function(s){return (cat==='all'||s.cat===cat)&&(!q||(s.name+' '+s.district+' '+s.address).toLowerCase().indexOf(q)>-1)});
+  list.sort(function(a,b){return sort==='rating'?b.rating-a.rating:sort==='distance'?a.dist-b.dist:sort==='price'?a.price-b.price:score(b)-score(a)});
+  var out=list.map(function(s){
+    var price=promo?Math.round(s.price*0.9):s.price;
+    var rv=state.reviews[s.id]||[];
+    var avg=rv.length?((s.rating*10+rv.reduce(function(a,r){return a+r.stars},0))/(10+rv.length)).toFixed(1):s.rating.toFixed(1);
+    return '<article class="card"><div class="tags"><span class="tag gold">'+s.cat+'</span><span class="tag green">'+T('offers')+'</span></div>'+
+      '<h3>'+s.name+'</h3><div class="meta">'+s.district+' · '+s.address+' · '+s.dist+' '+T('distance')+'</div>'+
+      '<div class="row"><span class="stars">★ '+avg+'</span><span class="meta">('+(s.reviews+rv.length)+' '+T('reviews')+')</span><b>'+price+' $</b></div>'+
+      '<p class="hint">'+s.offer+'</p><div class="tags">'+s.services.map(function(x){return '<span class="tag">'+x+'</span>'}).join('')+'</div>'+
+      '<div class="actions"><button class="primary small" onclick="openBooking('+s.id+')">'+T('book')+'</button>'+
+      '<button class="small" onclick="openReview('+s.id+')">'+T('review')+'</button>'+
+      '<button class="small" onclick="focusSalon('+s.id+')">📍</button></div>'+
+      (rv.length?'<div class="review"><b>'+rv[rv.length-1].name+':</b> '+rv[rv.length-1].text+'</div>':'')+'</article>';
+  }).join('');
+  document.getElementById('cards').innerHTML=out||'<div class="empty">—</div>';
+}
+function getSalon(id){return SALONS.filter(function(s){return s.id===id})[0]}
+function openBooking(id){
+  var s=getSalon(id);
+  var body='<h2>'+s.name+'</h2><label>'+T('service')+'</label><select class="field" id="bService">'+s.services.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select>'+
+    '<label>'+T('time')+'</label><div class="row"><input class="field" type="date" id="bDate" value="'+new Date().toISOString().slice(0,10)+'">'+
+    '<input class="field" type="time" id="bTime" value="10:00"></div>'+
+    '<p class="hint">'+T('queuePos')+': '+(s.queue+1)+' · '+s.master+'</p>'+
+    '<div class="actions"><button class="primary" onclick="confirmBooking('+id+')">'+T('book')+'</button><button onclick="closeModal()">'+T('done')+'</button></div>';
+  showModal(body);
+}
+function confirmBooking(id){
+  var s=getSalon(id);
+  state.bookings[id]={salon:s.name,service:document.getElementById('bService').value,date:document.getElementById('bDate').value,time:document.getElementById('bTime').value,queue:s.queue+1,master:s.master};
+  if(!state.chats[id])state.chats[id]=[{me:false,text:lang==='ru'?'Здравствуйте! Я '+s.master+', ваш мастер.':lang==='en'?'Hello! I am '+s.master+', your master.':'Assalomu alaykum! Men '+s.master+', sizning ustangiz.'}];
+  save();closeModal();renderBooking();renderChat();
+}
+function cancelBooking(id){delete state.bookings[id];save();renderBooking();renderChat()}
+function renderBooking(){
+  var ids=Object.keys(state.bookings);
+  if(!ids.length){document.getElementById('booking').innerHTML='<p class="hint">'+T('noBooking')+'</p>';return}
+  document.getElementById('booking').innerHTML=ids.map(function(id){var b=state.bookings[id];
+    return '<div class="queue"><span class="qnum">'+b.queue+'</span><div><b>'+b.salon+'</b><div class="meta">'+b.service+' · '+b.date+' '+b.time+' · '+b.master+'</div></div>'+
+      '<button class="small" onclick="cancelBooking('+id+')">'+T('cancel')+'</button></div>'}).join('');
+}
+function openReview(id){var s=getSalon(id);
+  showModal('<h2>'+s.name+' — '+T('reviewTitle')+'</h2><label>'+T('your')+'</label><input class="field" id="rName">'+
+    '<label>'+T('rating')+'</label><select class="field" id="rStars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>'+
+    '<label>'+T('review')+'</label><textarea class="field" id="rText" rows="3"></textarea>'+
+    '<div class="actions"><button class="primary" onclick="submitReview('+id+')">'+T('submit')+'</button><button onclick="closeModal()">'+T('done')+'</button></div>')}
+function submitReview(id){var name=document.getElementById('rName').value||T('your');var text=document.getElementById('rText').value||'...';
+  var stars=parseInt(document.getElementById('rStars').value);if(!state.reviews[id])state.reviews[id]=[];
+  state.reviews[id].push({name:name,text:text,stars:stars});save();closeModal();render()}
+function sendChat(){
+  var ids=Object.keys(state.bookings);if(!ids.length){alert(T('noBooking'));return}
+  var v=document.getElementById('chatInput').value.trim();if(!v)return;
+  var id=ids[0];state.chats[id].push({me:true,text:v});save();document.getElementById('chatInput').value='';renderChat();
+  setTimeout(function(){state.chats[id].push({me:false,text:lang==='ru'?'Хорошо, увидимся!':lang==='en'?'Great, see you then!':'Yaxshi, ko‘rishamiz!'});save();renderChat()},900);
+}
+function renderChat(){var ids=Object.keys(state.bookings);
+  if(!ids.length){document.getElementById('chat').innerHTML='<div class="empty">'+T('noBooking')+'</div>';return}
+  var id=ids[0];document.getElementById('chat').innerHTML=(state.chats[id]||[]).map(function(m){
+    return '<div class="msg '+(m.me?'me':'them')+'"><b>'+(m.me?T('your'):T('master'))+':</b> '+m.text+'</div>'}).join('')}
+function showModal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+
+// ---------- MAP ----------
+var map=null,markers={};
+function drawMap(){
+  if(window.NO_LEAFLET||typeof L==='undefined'){
+    document.getElementById('map').innerHTML='<div style="padding:20px">'+SALONS.map(function(s){return '<div class="row">📍 '+s.name+' — '+s.address+'</div>'}).join('')+'</div>';return}
+  if(map){map.remove()}
+  map=L.map('map').setView([41.325,69.285],11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  SALONS.forEach(function(s){markers[s.id]=L.marker([s.lat,s.lng]).addTo(map).bindPopup('<b>'+s.name+'</b><br>'+s.address+'<br>★ '+s.rating)});
+}
+function focusSalon(id){var s=getSalon(id);if(map){map.setView([s.lat,s.lng],14);markers[id].openPopup()}else{document.getElementById('map').scrollIntoView({behavior:'smooth'})}}
+
+render();renderBooking();renderChat();drawMap();
+</script>
+</body>
+</html>

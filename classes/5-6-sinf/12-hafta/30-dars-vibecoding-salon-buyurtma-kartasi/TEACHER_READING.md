@@ -1,7 +1,7 @@
 # O'qituvchi Uchun Metodik Qo'llanma (Teacher Reading Guide)
 
-**Dars:** 35-dars · Formalar, Regex va Real-Vaqt Kiber-Validatsiya  
-**Kohorta:** 9-sinf (Junior Vibecoders, Full-Stack & DevOps Track)  
+**Dars:** 30-dars · Vibecoding bilan Salon Buyurtma Kartasi  
+**Kohorta:** 5–6-sinf (Junior Creators & Kiber-Gigiyena Track)  
 **Hafta:** 12-hafta  
 **Davomiyligi:** 80 daqiqa (Juftlik blok (2 x 40 min))  
 
