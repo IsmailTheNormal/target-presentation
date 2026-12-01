@@ -428,7 +428,7 @@ def build_presentation_html(spec):
 
     # Replace stage slides
     tpl = re.sub(r'<div class="stage">[\s\S]*?</div><!-- /stage -->',
-                 f'<div class="stage">\n{all_slides_html}\n</div><!-- /stage -->',
+                 lambda m: f'<div class="stage">\n{all_slides_html}\n</div><!-- /stage -->',
                  tpl)
 
     # Generate NOTES matching exact slide count
