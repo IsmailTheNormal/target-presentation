@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ru="Анонимное Голосование · 5–6 Класс" data-en="Anonymous Demo Voting · Grades 5–6">Anonim Ovoz Berish · 5–6-Sinf</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9; --ink: #0f172a;
+      --muted: #475569; --border: #e2e8f0; --accent: #ef4444; --accent-soft: rgba(239,68,68,0.12);
+      --green: #10b981; --green-soft: rgba(16,185,129,0.14); --sans: Inter, system-ui, -apple-system, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b0f17; --surface: #111827; --surface-2: #1a2333; --ink: #f1f5f9;
+      --muted: #94a3b8; --border: #243044; --accent: #f87171; --accent-soft: rgba(248,113,113,0.14);
+      --green: #34d399; --green-soft: rgba(52,211,153,0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.5; padding: 24px 16px 64px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+    h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 700; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .pill { font-family: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.success { background: var(--green); color: #052e16; border-color: var(--green); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select { font-family: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 14px; }
+    .team-card { background: var(--surface-2); border: 2px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; transition: border-color 0.15s, transform 0.1s; display: flex; flex-direction: column; gap: 8px; }
+    .team-card:hover { border-color: var(--accent); }
+    .team-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .badge { display: inline-block; width: fit-content; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .bar-wrap { margin-top: 8px; background: var(--surface); border-radius: 999px; height: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--accent); transition: width 0.35s ease; }
+    .status-banner { padding: 14px 18px; border-radius: 12px; background: var(--green-soft); color: var(--green); font-weight: 600; margin-bottom: 16px; display: none; }
+    .status-banner.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="eyebrow" data-ru="5–6 КЛАСС · ДЕМО-ДЕНЬ · АНОНИМНОЕ ГОЛОСОВАНИЕ" data-en="GRADES 5–6 · DEMO DAY · SECRET BALLOT">5–6-SINF · DEMO DAY · ANONIM OVOZ BERISH</span>
+        <h1 data-ru="Анонимное Голосование за Проекты" data-en="Anonymous Project Voting Arena">Loyihalar Uchun Anonim Ovoz Berish</h1>
+      </div>
+      <div class="controls">
+        <button type="button" id="langBtn" onclick="cycleLang()" data-ru="RU" data-en="EN">UZ</button>
+        <button type="button" onclick="toggleTheme()" data-ru="Тема" data-en="Theme">Mavzu</button>
+        <a href="../prezentatsiya.html" class="pill" style="text-decoration:none;" data-ru="← Назад к слайдам" data-en="← Back to Slides">← Slaydlarga qaytish</a>
+      </div>
+    </header>
+
+    <div id="banner" class="status-banner" data-ru="Голос принят анонимно! Следующий ученик может голосовать." data-en="Anonymous ballot recorded! Ready for the next student.">Ovoz anonim tarzda qabul qilindi! Keyingi o'quvchi ovoz berishi mumkin.</div>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <h2 style="font-size:17px;" data-ru="1. Выберите до 2 лучших проектов (голоса скрыты)" data-en="1. Pick up to 2 best projects (results stay hidden)">1. Eng yaxshi 2 tagacha loyihani tanlang (natijalar yashirin)</h2>
+          <p style="font-size:13px; color:var(--muted);" id="ballotCountText" data-ru="Собрано бюллетеней: 0" data-en="Ballots cast: 0">Jami ovozlar: 0</p>
+        </div>
+        <div class="row">
+          <button type="button" class="primary" onclick="submitBallot()" data-ru="Отправить голос" data-en="Submit Ballot">Ovozni Yuborish</button>
+          <button type="button" id="revealBtn" onclick="toggleReveal()" data-ru="Показать результаты" data-en="Reveal Results">Natijalarni Ochish</button>
+          <button type="button" onclick="resetVotes()" data-ru="Сбросить" data-en="Reset">Tozalash</button>
+        </div>
+      </div>
+
+      <div id="teamsGrid" class="grid"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:16px; margin-bottom:10px;" data-ru="2. Добавить команду / ученика на доску" data-en="2. Add Team / Student to Ballot">2. Ovoz berishga yangi jamoa / o'quvchi qo'shish</h2>
+      <div class="row">
+        <input id="teamName" type="text" style="flex:1; min-width:200px;" placeholder="Jamoa yoki o'quvchi ismi..." data-placeholder-ru="Имя команды или ученика..." data-placeholder-en="Team or student name...">
+        <select id="teamTrack">
+          <option value="A · Cafe" data-ru="Проект A · Школьное Кафе" data-en="Project A · School Cafe">Project A · School Cafe</option>
+          <option value="B · Shop" data-ru="Проект B · Кибер-Магазин" data-en="Project B · Cyber Shop">Project B · Cyber Shop</option>
+          <option value="C · Tournament" data-ru="Проект C · Турнир" data-en="Project C · Leaderboard">Project C · Leaderboard</option>
+        </select>
+        <button type="button" onclick="addTeam()" data-ru="+ Добавить" data-en="+ Add Team">+ Qo'shish</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "target_anon_vote_5_6_w12";
+    let state = loadState();
+    let selectedIds = new Set();
+    let revealed = false;
+    let currentLang = "uz";
+
+    function defaultTeams() {
+      return [
+        { id: "t1", name: "Jamoa 1", track: "A · Cafe", votes: 0 },
+        { id: "t2", name: "Jamoa 2", track: "B · Shop", votes: 0 },
+        { id: "t3", name: "Jamoa 3", track: "C · Tournament", votes: 0 }
+      ];
+    }
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (raw && Array.isArray(raw.teams)) return raw;
+      } catch (e) {}
+      return { ballots: 0, teams: defaultTeams() };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleSelect(id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else if (selectedIds.size < 2) selectedIds.add(id);
+      render();
+    }
+
+    function submitBallot() {
+      if (selectedIds.size === 0) return;
+      selectedIds.forEach(id => {
+        const t = state.teams.find(x => x.id === id);
+        if (t) t.votes += 1;
+      });
+      state.ballots += 1;
+      selectedIds.clear();
+      saveState();
+      const b = document.getElementById("banner");
+      b.classList.add("show");
+      setTimeout(() => b.classList.remove("show"), 2200);
+      render();
+    }
+
+    function addTeam() {
+      const inp = document.getElementById("teamName");
+      const name = inp.value.trim();
+      if (!name) return;
+      const track = document.getElementById("teamTrack").value;
+      state.teams.push({ id: "t" + Date.now(), name, track, votes: 0 });
+      inp.value = "";
+      saveState();
+      render();
+    }
+
+    function toggleReveal() {
+      revealed = !revealed;
+      render();
+    }
+
+    function resetVotes() {
+      state.ballots = 0;
+      state.teams.forEach(t => t.votes = 0);
+      selectedIds.clear();
+      revealed = false;
+      saveState();
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("teamsGrid");
+      grid.innerHTML = "";
+      const maxVotes = Math.max(1, ...state.teams.map(t => t.votes));
+      const list = revealed ? [...state.teams].sort((a, b) => b.votes - a.votes) : state.teams;
+
+      list.forEach((t, idx) => {
+        const card = document.createElement("div");
+        card.className = "team-card" + (selectedIds.has(t.id) ? " selected" : "");
+        card.onclick = () => toggleSelect(t.id);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = revealed && idx === 0 && t.votes > 0 ? `#1 · ${t.track}` : t.track;
+
+        const title = document.createElement("strong");
+        title.textContent = t.name;
+
+        card.appendChild(badge);
+        card.appendChild(title);
+
+        if (revealed) {
+          const stat = document.createElement("span");
+          stat.style.fontSize = "13px";
+          stat.style.color = "var(--muted)";
+          stat.textContent = `${t.votes} ovoz`;
+          const barWrap = document.createElement("div");
+          barWrap.className = "bar-wrap";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = `${Math.round((t.votes / maxVotes) * 100)}%`;
+          barWrap.appendChild(fill);
+          card.appendChild(stat);
+          card.appendChild(barWrap);
+        }
+        grid.appendChild(card);
+      });
+
+      const countEl = document.getElementById("ballotCountText");
+      const prefixes = { uz: "Jami ovozlar: ", ru: "Собрано бюллетеней: ", en: "Ballots cast: " };
+      countEl.textContent = prefixes[currentLang] + state.ballots;
+    }
+
+    function toggleTheme() {
+      const r = document.documentElement;
+      r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    function cycleLang() {
+      const order = ["uz", "ru", "en"];
+      currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
+      document.querySelectorAll("[data-ru]").forEach(el => {
+        if (!el.dataset.uz) el.dataset.uz = el.textContent;
+        el.textContent = currentLang === "uz" ? el.dataset.uz : (el.dataset[currentLang] || el.dataset.uz);
+      });
+      document.querySelectorAll("[data-placeholder-ru]").forEach(el => {
+        if (!el.dataset.placeholderUz) el.dataset.placeholderUz = el.placeholder;
+        const k = "placeholder" + currentLang[0].toUpperCase() + currentLang.slice(1);
+        el.placeholder = el.dataset[k] || el.dataset.placeholderUz;
+      });
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
