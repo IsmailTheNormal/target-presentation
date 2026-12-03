@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title data-ru="Урок 32: Мини-игра с Vibecoding: Монеты, Жизни (HP) и Таймер" data-en="Lesson 32: Vibecoding a Mini-Game: Coins, Lives (HP) &amp; Timer">32-dars: Vibecoding bilan Mini-O&#x27;yin: Tangalar, Jonlar (HP) va Taymer</title>
+<link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* ============================================================
+   TARGET INTERNATIONAL SCHOOL — CANONICAL PRESENTATION SYSTEM
+   Dizayn standarti: Minimalist Typographic Glassmorphism UI
+   Sensorli Smartboard, Planshet va Desktop moslashuvi
+   ============================================================ */
+
+:root {
+  --deck-scale: 1;
+  --ink: #00214A;
+  --ink-2: #384A66;
+  --ink-3: #6B7C96;
+  --bg: #F4F7FC;
+  --panel: #FFFFFF;
+  --panel-2: #EAF0F8;
+  --rule: #D5E0EE;
+  --hair: #E2EAF4;
+  --accent: #FF1100;
+  --accent-ink: #C21000;
+  --accent-soft: rgba(255, 17, 0, 0.08);
+  --green: #0B6B4F;
+  --green-soft: #DDF0E8;
+  --purple: #5B21B6;
+  --purple-soft: #EDE9FE;
+  --amber: #B45309;
+  --amber-soft: #FEF3C7;
+  --cyan: #0E7490;
+  --cyan-soft: #CFFAFE;
+  
+  --shadow-dock: 0 12px 36px rgba(0, 33, 74, 0.14), 0 2px 8px rgba(0, 33, 74, 0.06);
+  --shadow-card: 0 4px 18px rgba(0, 33, 74, 0.05);
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(213, 224, 238, 0.8);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #EAF1FB;
+    --ink-2: #A5B6CD;
+    --ink-3: #75869D;
+    --bg: #061530;
+    --panel: #0E2249;
+    --panel-2: #16305A;
+    --rule: #1E3A63;
+    --hair: #152B4D;
+    --accent: #FF3B26;
+    --accent-ink: #FF7563;
+    --accent-soft: rgba(255, 59, 38, 0.14);
+    --green: #4ADE80;
+    --green-soft: rgba(74, 222, 128, 0.12);
+    --purple: #C084FC;
+    --purple-soft: rgba(192, 132, 252, 0.12);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.12);
+    --cyan: #38BDF8;
+    --cyan-soft: rgba(56, 189, 248, 0.12);
+    
+    --shadow-dock: 0 16px 44px rgba(0, 0, 0, 0.45);
+    --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.25);
+    --glass-bg: rgba(14, 34, 73, 0.88);
+    --glass-border: rgba(30, 58, 99, 0.8);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink: #EAF1FB;
+  --ink-2: #A5B6CD;
+  --ink-3: #75869D;
+  --bg: #061530;
+  --panel: #0E2249;
+  --panel-2: #16305A;
+  --rule: #1E3A63;
+  --hair: #152B4D;
+  --accent: #FF3B26;
+  --accent-ink: #FF7563;
+  --accent-soft: rgba(255, 59, 38, 0.14);
+  --green: #4ADE80;
+  --green-soft: rgba(74, 222, 128, 0.12);
+  --purple: #C084FC;
+  --purple-soft: rgba(192, 132, 252, 0.12);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.12);
+  --cyan: #38BDF8;
+  --cyan-soft: rgba(56, 189, 248, 0.12);
+  
+  --shadow-dock: 0 16px 44px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.25);
+  --glass-bg: rgba(14, 34, 73, 0.88);
+  --glass-border: rgba(30, 58, 99, 0.8);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* ============================================================
+   TOP FLOATING BRAND PILL (Always accessible, never breaks)
+   ============================================================ */
+.floating-brand {
+  position: fixed;
+  top: 18px;
+  left: 24px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-brand:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 38px rgba(0, 33, 74, 0.18);
+}
+.floating-brand .brand-svg {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+.floating-brand .brand-svg .brand-navy {
+  fill: var(--ink);
+}
+.floating-brand .brand-svg .brand-navy-stroke {
+  stroke: var(--ink);
+  fill: none;
+}
+.floating-brand .brand-svg .brand-red {
+  fill: var(--accent);
+}
+.floating-brand .brand-svg .brand-red-stroke {
+  stroke: var(--accent);
+  fill: none;
+}
+.floating-brand .tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  padding: 2px 8px;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+/* Teacher-only Solution Lock Standard */
+.teacher-solution-only {
+  display: none !important;
+}
+:root[data-show-solutions="true"] .teacher-solution-only {
+  display: inline-flex !important;
+}
+
+/* ============================================================
+   BOTTOM-RIGHT FLOATING GLASS DOCK (Language, Nav, Theme, Notes)
+   ============================================================ */
+.floating-dock {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  left: auto;
+  transform: none;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+}
+.dock-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-2);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+  outline: none;
+  touch-action: manipulation;
+}
+.dock-btn svg {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.dock-btn:hover, .dock-btn:focus-visible {
+  background: var(--panel-2);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.dock-btn:active {
+  transform: scale(0.96);
+}
+.dock-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+.dock-btn.nav-btn {
+  padding: 6px 10px;
+  color: var(--accent);
+}
+.dock-btn.scale-label-btn {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 5px 8px;
+  min-width: 44px;
+}
+
+/* Counter & Phase Pills */
+.floating-counter {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 100;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  padding: 6px 16px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+}
+.floating-counter .curr {
+  color: var(--accent);
+}
+.floating-phase {
+  position: fixed;
+  bottom: 24px;
+  left: 28px;
+  z-index: 100;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+}
+
+/* ============================================================
+   TOUCH CONTROLLER & SCREEN EDGE TAP ZONES (Smartboard & Mobile)
+   ============================================================ */
+.screen-edge-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 96px;
+  background: rgba(0, 33, 74, 0.04);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 32px;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 85;
+  opacity: 0.35;
+  border-radius: 12px;
+  transition: opacity 0.2s, background 0.2s, transform 0.2s, color 0.2s;
+  user-select: none;
+  touch-action: manipulation;
+}
+.screen-edge-nav:hover, .screen-edge-nav:active {
+  opacity: 0.95;
+  background: var(--panel);
+  color: var(--accent);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: var(--shadow-dock);
+}
+.screen-edge-nav.prev-edge { left: 14px; }
+.screen-edge-nav.next-edge { right: 14px; }
+@media (max-width: 900px) {
+  .screen-edge-nav { display: none; }
+}
+
+/* ============================================================
+   STAGE & SLIDES LAYOUT
+   ============================================================ */
+.stage {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(60px, 9vh, 90px) clamp(32px, 6vw, 100px);
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow-y: auto;
+  zoom: var(--deck-scale, 1);
+}
+.slide.is-on {
+  display: flex;
+}
+
+/* Typographic Headings & Elements */
+h1 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(34px, 4.8vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--ink);
+}
+h2 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(24px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px 0;
+  color: var(--ink);
+}
+h3 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  color: var(--ink);
+}
+p {
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
+  margin: 0;
+  color: var(--ink-2);
+}
+.lede {
+  font-size: clamp(17px, 1.8vw, 22px);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 85ch;
+  margin-top: 8px;
+}
+.eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ============================================================
+   GRID CONTAINERS & CARDS
+   ============================================================ */
+.grid {
+  display: grid;
+  gap: clamp(14px, 1.8vw, 24px);
+  margin-top: clamp(16px, 2.2vh, 28px);
+}
+.grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+  .grid.c2, .grid.c3, .grid.c4 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card.accent { border-left: 4px solid var(--accent); }
+.card.green { border-left: 4px solid var(--green); }
+.card.purple { border-left: 4px solid var(--purple); }
+.card.amber { border-left: 4px solid var(--amber); }
+
+/* Code Blocks */
+pre.code-block {
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(12px, 1.2vw, 14px);
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-x: auto;
+  user-select: text;
+}
+
+/* Interactive Quiz Box */
+.quiz-box {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(16px, 2.2vw, 26px);
+  margin-top: 14px;
+  box-shadow: var(--shadow-card);
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+.quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.quiz-opt:hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+.quiz-opt.correct {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+.quiz-opt.wrong {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.fix-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.fix-btn:hover {
+  transform: translateY(-1px);
+  background: var(--accent-ink);
+}
+.quiz-reveal {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--panel-2);
+  border-left: 3px solid var(--green);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   TEACHER NOTES DRAWER (N Key)
+   ============================================================ */
+.notes-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+  padding: 24px 32px;
+  z-index: 200;
+  transform: translateY(105%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.notes-drawer.open {
+  transform: translateY(0);
+}
+.notes-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.notes-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.notes-content {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  user-select: text;
+}
+
+/* ============================================================
+   KEYBOARD HELP MODAL (? Key)
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 20, 50, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 28px 32px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: var(--shadow-dock);
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 20px;
+  align-items: center;
+  margin: 18px 0;
+  font-size: 14px;
+}
+kbd {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--rule);
+}
+
+/* Compiler Layout Extensions */
+.hero-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+.cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 900px) { .hero-split, .cards-grid { grid-template-columns: 1fr !important; } }
+.box {
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 14px;
+  padding: clamp(14px, 1.8vw, 22px); box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.box .tag {
+  font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink);
+  background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; width: fit-content;
+}
+.callout {
+  background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow-card);
+}
+.timer-row {
+  margin-top: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  justify-content: space-between; background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 14px; padding: 16px 20px; box-shadow: var(--shadow-card);
+}
+.timer-big {
+  font-family: "JetBrains Mono", monospace; font-size: clamp(28px, 3vw, 40px);
+  font-weight: 800; color: var(--accent); letter-spacing: -0.02em;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP FLOATING BRAND PILL (Always works offline & online, auto theme-aware) -->
+<a href="../../../../index.html" class="floating-brand" title="Bosh sahifa / Home" data-title-ru="Главная страница / Home" data-title-en="Home Page">
+  <svg class="brand-svg" viewBox="0 0 738 177" width="128" height="31">
+    <g transform="translate(8, 7) scale(1.70)">
+      <path class="brand-navy-stroke" stroke-width="11.5" stroke-linecap="butt"
+            d="M 54.5 7.9 A 40.5 40.5 0 0 1 88.1 41.5 M 88.1 54.5 A 40.5 40.5 0 0 1 54.5 88.1 M 41.5 88.1 A 40.5 40.5 0 0 1 7.9 54.5 M 7.9 41.5 A 40.5 40.5 0 0 1 41.5 7.9" />
+      <circle class="brand-red-stroke" cx="48" cy="48" r="17.2" stroke-width="7.2" />
+      <rect class="brand-red" x="45.6" y="3" width="4.8" height="28" rx="0.5" />
+      <rect class="brand-red" x="45.6" y="65" width="4.8" height="28" rx="0.5" />
+      <rect class="brand-red" x="3" y="45.6" width="28" height="4.8" rx="0.5" />
+      <rect class="brand-red" x="65" y="45.6" width="28" height="4.8" rx="0.5" />
+      <circle class="brand-navy" cx="48" cy="48" r="7.2" />
+    </g>
+    <text x="198" y="106" font-family="'Manrope', system-ui, sans-serif" font-weight="900" font-size="96" letter-spacing="-0.5">
+      <tspan class="brand-navy">T</tspan><tspan class="brand-red">A</tspan><tspan class="brand-navy">RGET</tspan>
+    </text>
+    <text x="202" y="150" font-family="'Source Sans 3', system-ui, sans-serif" font-weight="700" font-size="24" letter-spacing="7.5" class="brand-navy">INTERNATIONAL SCHOOL</text>
+  </svg>
+  <span class="tag" data-ru="5–6 КЛАСС" data-en="GRADE 5–6">5–6-SINF</span>
+</a>
+
+<!-- COUNTER & PHASE PILLS -->
+<div class="floating-counter" onclick="handleCounterTap()" style="cursor:pointer;" title="O'qituvchi rejimi uchun 3 marta bosing" data-title-ru="Нажмите 3 раза для режима учителя" data-title-en="Triple-tap for Teacher Mode"><span class="curr" id="currSlide">1</span> / <span id="totalSlides">13</span></div>
+<div class="floating-phase" id="phasePill" data-ru="Введение" data-en="Introduction">Kirish</div>
+
+<!-- SCREEN EDGE TAP NAV (For Smartboards, touch displays & fast mouse navigation) -->
+<button class="screen-edge-nav prev-edge" onclick="prevSlide()" aria-label="Previous slide" title="Oldingi slayd (←)" data-title-ru="Предыдущий слайд (←)" data-title-en="Previous slide (←)">‹</button>
+<button class="screen-edge-nav next-edge" onclick="nextSlide()" aria-label="Next slide" title="Keyingi slayd (→)" data-title-ru="Следующий слайд (→)" data-title-en="Next slide (→)">›</button>
+
+<!-- ============================================================
+     SLIDES STAGE
+     ============================================================ -->
+<div class="stage">
+  <!-- SLIDE 1: TITUL -->
+  <section class="slide is-on" data-phase="Kirish|Введение|Intro" data-time="00:00–04:00">
+    <div class="eyebrow"><span class="t" data-ru="5–6 класс · 12-Я НЕДЕЛЯ · УРОК 32" data-en="Grade 5–6 · WEEK 12 · LESSON 32">5–6-sinf · 12-HAFTA · 32-DARS</span></div>
+    <h1 class="display" data-ru="Мини-игра с Vibecoding: Монеты, Жизни (HP) и Таймер" data-en="Vibecoding a Mini-Game: Coins, Lives (HP) &amp; Timer">Vibecoding bilan Mini-O&#x27;yin: Tangalar, Jonlar (HP) va Taymer</h1>
+    <p class="lede" data-ru="Не Scratch, а настоящая игра на HTML5 Canvas: переменные (score, hp, timeLeft), столкновения и защита границ." data-en="Not Scratch — a real HTML5 Canvas game: variables (score, hp, timeLeft), collisions, and boundary guards.">Scratch emas — haqiqiy HTML5 Canvas o&#x27;yini: o&#x27;zgaruvchilar (score, hp, timeLeft), to&#x27;qnashuv va chegaraviy himoya.</p>
+    <div class="hero-split">
+      <div class="box">
+        <div class="tag" data-ru="Формат урока" data-en="Class Format">80 daqiqalik Juftlik Blok</div>
+        <h3 data-ru="Практическая миссия" data-en="Hands-on Mission">Amaliy Missiya</h3>
+        <p data-ru="Каждый ученик реализует работающий компонент и проходит тестирование." data-en="Each student implements a functional component and undergoes testing.">Har bir o'quvchi dars oxirida ishlaydigan natijaga erishadi va kiber-testdan o'tadi.</p>
+      </div>
+      <div class="box">
+        <div class="tag" data-ru="Стандарт оценки" data-en="Assessment Rubric">10 Ballik Mezon</div>
+        <h3 data-ru="3 Уровня сложности" data-en="3-Tier Homework">3 Darajali Rubrika</h3>
+        <p data-ru="4 балла: База · 4 балла: Проект · 2 балла: Кибер-Вызов." data-en="4 pts: Base · 4 pts: Project · 2 pts: Cyber-Challenge.">4 ball: Baza · 4 ball: Amaliy Loyiha · 2 ball: Kiber-Chaqiruv.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: MANDATORY HW REVIEW & BRIDGE -->
+  <section class="slide" data-phase="Uy Vazifasi Tahlili|Разбор Д/З|HW Review" data-time="04:00–10:00">
+    <div class="eyebrow"><span class="t" data-ru="АНАЛИЗ Д/З · РАЗБОР ОШИБОК" data-en="HOMEWORK AUDIT · PITFALL REVIEW">UY VAZIFASI TAHLILI · XATOLAR REVIZIYASI</span></div>
+    <h2 data-ru="Разбор Домашнего Задания и Мост к Новой Теме" data-en="Homework Autopsy and Bridge to Today's Topic">O'tgan Dars Vazifasi Tahlili va Yangi Mavzuga Ko'prik</h2>
+    <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
+      <div class="box" style="border-left:4px solid var(--accent);">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="Типичная ошибка" data-en="Common Pitfall">Xato Tahlili (Pitfall)</div>
+        <h3 data-ru="Ошибка: HP уходит в минус (-1, -2)" data-en="Pitfall: HP drops below zero (-1, -2)">Xato: HP manfiyga (-1, -2) tushib ketadi</h3>
+        <p data-ru="На 31-м уроке мы учили защиту от отрицательных чисел. Без проверки в игре жизни падают в минус, и игра не кончается." data-en="In Lesson 31 we learned zero-floor guards. Without a check, game lives keep dropping negative and never trigger Game Over.">31-darsda 0 ball chegarasini o&#x27;rgandik. Agar o&#x27;yinda tekshiruv bo&#x27;lmasa, qahramon jonlari tugasa ham o&#x27;yin to&#x27;xtamaydi.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>// ❌ Xato: chegara va Game Over yo&#x27;q
+hp = hp - 1; // hp = -1, -2, -3...</code></pre>
+      </div>
+      <div class="box" style="border-left:4px solid var(--green);">
+        <div class="tag" style="color:var(--green); background:var(--green-soft);" data-ru="Золотой стандарт" data-en="Golden Standard">Oltin Yechim (Best Practice)</div>
+        <h3 data-ru="Золотой стандарт: Math.max(0, hp - 1) + Game Over" data-en="Golden standard: Math.max(0, hp - 1) + Game Over">Oltin yechim: Math.max(0, hp - 1) + Game Over</h3>
+        <p data-ru="Ограничиваем жизни нулем и при hp === 0 останавливаем игровой цикл, показывая Restart." data-en="Clamp HP at 0 and stop the game loop immediately when hp === 0, showing Restart.">Jonni 0 dan pastga tushirmaymiz va hp === 0 bo&#x27;lishi bilan o&#x27;yin tsiklini to&#x27;xtatib, Restart beramiz.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>// ✅ Xavfsiz qoida
+hp = Math.max(0, hp - 1);
+if (hp === 0) { isGameOver = true; showRestart(); }</code></pre>
+      </div>
+    </div>
+    <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
+      <div class="box">
+        <div class="tag" data-ru="Блиц-контроль (30 сек)" data-en="30s Blitz Check">30s Blits-Nazorat</div>
+        <p data-ru="Какие 3 переменные обязательно нужно сбросить при нажатии Restart?" data-en="Which 3 variables must be reset when the player clicks Restart?">O&#x27;yin qayta boshlanganda (Restart) qaysi 3 o&#x27;zgaruvchini nolga yoki boshlang&#x27;ich qiymatga qaytarish shart?</p>
+      </div>
+      <div class="box">
+        <div class="tag" data-ru="Мост к уроку" data-en="Bridge to Topic">Yangi Darsga Ko'prik</div>
+        <p data-ru="Вчера на 31-м уроке мы писали 5 требований — сегодня применим их для создания живой динамичной игры!" data-en="Yesterday you wrote 5 clear requirements — today we use that exact skill to vibecode a real playable game!">Kecha 31-darsda 5 ta talab yozishni o&#x27;rgandingiz — bugun shu usul bilan haqiqiy harakatlanuvchi o&#x27;yin quramiz!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Har qanday veb-o'yinning 4 ta ustuni -->
+  <section class="slide" data-phase="Arxitektura|Архитектура|Architecture" data-time="10:00–13:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 1 · АНАТОМИЯ ИГРЫ" data-en="MODULE 1 · GAME ANATOMY">1-MODUL · O'YIN TUZILMASI</span></div>
+    <h2 data-ru="4 Столпа любой веб-игры" data-en="The 4 Pillars of Every Web Game">Har qanday veb-o'yinning 4 ta ustuni</h2>
+    <p class="lede" data-ru="Вместо блоков Scratch мы используем встроенный движок браузера HTML5 Canvas." data-en="Instead of Scratch blocks, we use the browser's built-in HTML5 Canvas engine.">Scratch bloklari o'rniga brauzerning HTML5 Canvas dvigatelidan foydalanamiz.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="1. Сцена" data-en="1. Stage">1. Sahna</div><h3 data-ru="HTML5 Canvas (800×500)" data-en="HTML5 Canvas (800×500)">HTML5 Canvas (800×500)</h3><p class="p" data-ru="Цифровое поле, где рисуются герой, монеты и лазеры." data-en="Digital stage where the hero, coins, and lasers are drawn.">Qahramon, tangalar va lazerlar chiziladigan raqamli maydon.</p></div><div class="box"><div class="tag" data-ru="2. Цикл" data-en="2. Loop">2. Tsikl</div><h3 data-ru="requestAnimationFrame (60 FPS)" data-en="requestAnimationFrame (60 FPS)">requestAnimationFrame (60 FPS)</h3><p class="p" data-ru="60 раз в секунду очищает экран и перерисовывает кадр." data-en="Clears and redraws every object 60 times per second.">Sekundiga 60 marta ekranni tozalab, hamma narsani yangidan chizadi.</p></div><div class="box"><div class="tag" data-ru="3. Память" data-en="3. Memory">3. Xotira</div><h3 data-ru="Переменные (Variables)" data-en="Variables">O&#x27;zgaruvchilar (Variables)</h3><p class="p" data-ru="score, hp, timeLeft и highScore хранят числа игры." data-en="score, hp, timeLeft, and highScore remember live numbers.">score, hp, timeLeft va highScore sonlarni eslab turadi.</p></div><div class="box"><div class="tag" data-ru="4. Правила" data-en="4. Rules">4. Qoidalar</div><h3 data-ru="Столкновения и Границы" data-en="Collisions &amp; Guards">To&#x27;qnashuv va Chegara</h3><p class="p" data-ru="Монета дает +10, лазер -1 HP, при 0 HP — стоп!" data-en="Coin gives +10, laser takes -1 HP, 0 HP stops game!">Tanga tegsa +10, lazer tegsa -1 HP, 0 HP da to&#x27;xtash!</p></div></div>
+  </section>
+
+  <!-- SLIDE 4: 4 ta Asosiy O'zgaruvchi: score, hp, timeLeft, best -->
+  <section class="slide" data-phase="O'zgaruvchilar|Переменные|Variables" data-time="13:00–16:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 2 · ПЕРЕМЕННЫЕ" data-en="MODULE 2 · GAME STATE">2-MODUL · O'YIN XOTIRASI</span></div>
+    <h2 data-ru="4 Главные Переменные: score, hp, timeLeft, best" data-en="4 Core Variables: score, hp, timeLeft, best">4 ta Asosiy O'zgaruvchi: score, hp, timeLeft, best</h2>
+    <p class="lede" data-ru="Переменная — это подписанная коробочка в памяти компьютера." data-en="A variable is a labeled storage box inside computer memory.">O'zgaruvchi — bu kompyuter xotirasidagi nomlangan quticha.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Код State" data-en="State Code">State Kodu</div><h3 data-ru="Начальное Состояние" data-en="Initial Game State">Boshlang&#x27;ich Holat</h3><pre class="code-block" style="margin-top:10px;"><code>let score = 0;
+let hp = 3;
+let timeLeft = 45;
+let best = Number(localStorage.getItem(&#x27;best&#x27;) || 0);</code></pre></div><div class="box"><div class="tag" data-ru="Обновление" data-en="Updates">Yangilanish</div><h3 data-ru="Что меняется при событиях?" data-en="What Changes on Events?">Har Hodisada Nima O&#x27;zgaradi?</h3><ul style="margin-left:18px; line-height:1.7;"><li data-ru="Поймана монета → score += 10" data-en="Gold coin caught → score += 10">Oltin tanga tutildi → score += 10</li><li data-ru="Бонус-звезда → score += 25" data-en="Bonus star caught → score += 25">Bonus yulduz → score += 25</li><li data-ru="Красный лазер → hp = Math.max(0, hp - 1)" data-en="Red laser hit → hp = Math.max(0, hp - 1)">Qizil lazer tegdi → hp = Math.max(0, hp - 1)</li><li data-ru="Конец игры → сохраняем рекорд в localStorage" data-en="Game over → persist new best to localStorage">O&#x27;yin tugadi → if (score &gt; best) localStorage.setItem(...)</li></ul></div></div>
+  </section>
+
+  <!-- SLIDE 5: Tushuvchi Obyektlar va Klaviatura + Sensor Boshqaruv -->
+  <section class="slide" data-phase="Harakat|Движение|Motion" data-time="16:00–19:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 3 · ДВИЖЕНИЕ ОБЪЕКТОВ" data-en="MODULE 3 · OBJECT MOTION">3-MODUL · HARAKAT VA FIZIKA</span></div>
+    <h2 data-ru="Падающие Объекты, Клавиатура и Сенсор" data-en="Falling Objects, Keyboard & Touch Controls">Tushuvchi Obyektlar va Klaviatura + Sensor Boshqaruv</h2>
+    <p class="lede" data-ru="В каждом кадре увеличиваем Y объекта на скорость vy и удерживаем корзину в границах экрана." data-en="Every frame we advance each item's Y by vy and clamp the player basket inside canvas bounds.">Har kadrda obyektning Y koordinatasini tezlikka (vy) oshiramiz va savatni ekrandan chiqarmaymiz.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Граница Корзины" data-en="Paddle Bounds">Savat Chegarasi</div><h3 data-ru="Не вылетать за экран" data-en="Stay Inside Screen">Ekrandan Chiqib Ketmaslik</h3><pre class="code-block" style="margin-top:10px;"><code>playerX += moveDir * 8.5;
+playerX = Math.max(8,
+  Math.min(canvas.width - playerW - 8, playerX));</code></pre></div><div class="box"><div class="tag" data-ru="Смартборд и Сенсор" data-en="Smartboard &amp; Touch">Smartboard &amp; Mobil</div><h3 data-ru="3 Способа Управления" data-en="3 Control Channels">3 ta Boshqaruv Usuli</h3><ul style="margin-left:18px; line-height:1.7;"><li data-ru="Клавиатура: стрелки ← → или A / D" data-en="Keyboard: ArrowLeft/Right or A / D">Klaviatura: ← → yoki A / D tugmalari</li><li data-ru="Сенсор / Мышь: движение pointermove" data-en="Touch / Mouse: smooth pointermove drag">Sensor / Sichqoncha: pointermove surish</li><li data-ru="Большие кнопки на экране: ◀ и ▶" data-en="Big on-screen Smartboard buttons: ◀ and ▶">Katta ekran tugmalari: ◀ va ▶</li></ul></div></div>
+  </section>
+
+  <!-- SLIDE 6: Tanga Savatga Tekkanini Qanday Aniqlaymiz? -->
+  <section class="slide" data-phase="To'qnashuv|Столкновения|Collisions" data-time="19:00–22:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 4 · ПРОВЕРКА СТОЛКНОВЕНИЙ" data-en="MODULE 4 · HITBOX CHECK">4-MODUL · TO'QNASHUV DETEKTORI</span></div>
+    <h2 data-ru="Как понять, что монета попала в корзину?" data-en="How Do We Detect Coin vs Basket Hit?">Tanga Savatga Tekkanini Qanday Aniqlaymiz?</h2>
+    <p class="lede" data-ru="Сравнение границ прямоугольников (AABB) — главная формула всех 2D-игр." data-en="Axis-Aligned Bounding Box (AABB) overlap is the core formula of all 2D games.">To'rtburchak chegaralarni solishtirish (AABB) — barcha 2D o'yinlarning asosiy formulasi.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Формула AABB" data-en="AABB Formula">AABB Formula</div><h3 data-ru="Пересечение по X и Y" data-en="X and Y Overlap">X va Y Kesishishi</h3><pre class="code-block" style="margin-top:10px;"><code>const hit =
+  item.y + item.r &gt;= paddleY &amp;&amp;
+  item.x + item.r &gt;= playerX &amp;&amp;
+  item.x - item.r &lt;= playerX + playerW;</code></pre></div><div class="box"><div class="tag" data-ru="Результат" data-en="Outcome">Natija</div><h3 data-ru="Удаляем объект после касания!" data-en="Remove Item After Hit!">Tegsa Massivdan O&#x27;chiramiz!</h3><p class="p" data-ru="Если не удалить монету через splice после касания, одна монета начислит очки 10 раз подряд!" data-en="If we forget to splice the item after hitting, one coin scores 10 times in a row!">Agar tangani ushlagandan keyin massivdan (splice) o&#x27;chirmasak, 1 ta tanga 10 marta ball berib yuboradi!</p></div></div>
+  </section>
+
+  <!-- SLIDE 7: Pitfall Test: AI Ko'pincha Unutadigan 3 ta Xato -->
+  <section class="slide" data-phase="Xavfsizlik|Границы|Boundary Guards" data-time="22:00–25:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 5 · ГРАНИЦЫ И RESTART" data-en="MODULE 5 · GUARDS & RESET">5-MODUL · CHEGARA VA RESTART</span></div>
+    <h2 data-ru="Pitfall Тест: 3 Бага, которые забывает ИИ" data-en="Pitfall Test: 3 Bugs AI Often Forgets">Pitfall Test: AI Ko'pincha Unutadigan 3 ta Xato</h2>
+    <p class="lede" data-ru="В Cyber Coin Rush нажмите кнопку «Режим Бага», чтобы увидеть эту ошибку вживую." data-en="Toggle 'Bug Simulator Mode' inside Cyber Coin Rush to watch these exact bugs happen live!">Cyber Coin Rush ilovasida 'AI Xato Rejimi' tugmasini bosib, bu xatoni o'z ko'zingiz bilan ko'rasiz.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;"><div class="box" style="border-left:4px solid var(--accent);"><div class="tag" data-ru="Баг 1" data-en="Bug 1">1-Xato</div><h3 data-ru="Отрицательный HP" data-en="Negative HP">Manfiy HP (-1, -2)</h3><p class="p" data-ru="Без проверки на 0 жизни уходят в минус." data-en="Without a 0 check, lives drop below zero.">hp === 0 da o&#x27;yin to&#x27;xtamasa, yuraklar minusga ketadi.</p></div><div class="box" style="border-left:4px solid var(--accent);"><div class="tag" data-ru="Баг 2" data-en="Bug 2">2-Xato</div><h3 data-ru="Грязный Restart" data-en="Dirty Restart">Iflos Restart</h3><p class="p" data-ru="При рестарте старые лазеры и очки остаются на экране." data-en="Old hazards and old score remain after clicking Restart.">Qayta boshlashda eski lazerlar va eski ballar o&#x27;chmay qolishi.</p></div><div class="box" style="border-left:4px solid var(--green);"><div class="tag" data-ru="Верный Код" data-en="Clean Fix">To&#x27;g&#x27;ri Yechim</div><h3 data-ru="Чистая функция Reset" data-en="Clean Reset Function">Toza Reset Funksiyasi</h3><p class="p" data-ru="score=0; hp=startHP; items=[]; timeLeft=45; running=true;" data-en="score=0; hp=startHP; items=[]; timeLeft=45; running=true;">score=0; hp=startHP; items=[]; timeLeft=45; running=true;</p></div></div>
+  </section>
+
+  <!-- SLIDE 8: O'z O'yiningizni 5 ta Aniq Talab Bilan Vibecoding Qiling -->
+  <section class="slide" data-phase="Prompting|Промптинг|Prompting" data-time="25:00–29:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 6 · ПРОМПТ ДЛЯ ИГРЫ" data-en="MODULE 6 · GAME PROMPTING">6-MODUL · O'YIN UCHUN PROMPT</span></div>
+    <h2 data-ru="Vibecoding Своей Игры по 5 Четким Требованиям" data-en="Vibecoding Your Own Game with 5 Clear Rules">O'z O'yiningizni 5 ta Aniq Talab Bilan Vibecoding Qiling</h2>
+    <p class="lede" data-ru="Настройте ползунки в Game Tuner внутри студии и скопируйте готовый промпт." data-en="Tweak the sliders inside Game Tuner and copy the generated 5-rule prompt.">Cyber Coin Rush ichidagi Game Tuner slayderlarini sozlab, tayyor promptni nusxalashingiz mumkin.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box" style="border-left:4px solid var(--accent);"><div class="tag" data-ru="Слабый Промпт" data-en="Weak Prompt">Kuchsiz Prompt</div><h3 data-ru="«Сделай игру про сбор монет»" data-en="&quot;Make a coin catching game&quot;">«Menga tanga yig&#x27;adigan o&#x27;yin yasa»</h3><p class="p" data-ru="Итог: кнопки не работают на телефоне, HP в минусе, Restart сломан." data-en="Result: broken touch controls, negative HP, and dirty Restart.">Natija: tugmalar mobilga mos emas, HP minusga ketadi, Restart ishlamaydi.</p></div><div class="box" style="border-left:4px solid var(--green);"><div class="tag" data-ru="Сильный Промпт" data-en="Strong Prompt">Kuchli Prompt</div><h3 data-ru="5 Требований + Защита Границ" data-en="5 Requirements + Boundary Guards">5 Aniq Talab + Chegara Himoyasi</h3><pre class="code-block" style="margin-top:10px;"><code>1. Canvas 800x500, 60 FPS requestAnimationFrame
+2. Arrow keys + touch drag + ◀ ▶ buttons
+3. Coin (+10), Star (+25), Laser (-1 HP)
+4. HUD: score, hp, timeLeft, localStorage best
+5. Stop at hp===0, clean Restart reset</code></pre></div></div>
+  </section>
+
+  <!-- SLIDE 9: Jonli O'yin va Game Tuner Bilan Tanishuv -->
+  <section class="slide" data-phase="Studiya|Игра|Live Game" data-time="29:00–35:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 7 · CYBER COIN RUSH" data-en="MODULE 7 · CYBER COIN RUSH">7-MODUL · CYBER COIN RUSH</span></div>
+    <h2 data-ru="Знакомство с Игрой и Game Tuner" data-en="Inside Cyber Coin Rush & Game Tuner">Jonli O'yin va Game Tuner Bilan Tanishuv</h2>
+    <p class="lede" data-ru="Сейчас откроем game/index.html и выполним 4 миссии на оценку!" data-en="Next we open game/index.html and complete all 4 missions!">Hozir hamamiz game/index.html ni ochib, 4 ta missiyani bajaramiz!</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Левая Панель" data-en="Left Panel">Chap Panel</div><h3 data-ru="Живая Игра и Тест Бага" data-en="Playable Game &amp; Pitfall Switch">Jonli O&#x27;yin va Pitfall Tugmasi</h3><ul style="margin-left:18px; line-height:1.7;"><li data-ru="Двигайтесь стрелками ← → или ◀ ▶" data-en="Move with ← → keys or ◀ ▶ buttons">← → yoki ◀ ▶ bilan harakatlaning</li><li data-ru="Наберите 50+ очков и поймайте ★ (+25)" data-en="Score 50+ pts and catch a ★ (+25)">50+ ball to&#x27;plang va ★ (+25) tuting</li><li data-ru="Включите Pitfall Test и увидьте баг!" data-en="Toggle Pitfall Test to observe the bug!">Pitfall Test ni yoqib xatoni ko&#x27;ring!</li></ul></div><div class="box"><div class="tag" data-ru="Правая Панель" data-en="Right Panel">O&#x27;ng Panel</div><h3 data-ru="Переменные и Промпт ИИ" data-en="Variables &amp; AI Prompt">O&#x27;zgaruvchilar va AI Prompt</h3><ul style="margin-left:18px; line-height:1.7;"><li data-ru="Настройте startHP, fallSpeed, timeLeft" data-en="Tune startHP, fallSpeed, timeLeft">startHP, fallSpeed, timeLeft ni o&#x27;zgartiring</li><li data-ru="Выберите тему (Космос / Футбол)" data-en="Switch theme (Space / Football)">O&#x27;yin mavzusini tanlang (Kosmos / Futbol)</li><li data-ru="Скопируйте промпт и соберите свою игру с ИИ" data-en="Copy prompt &amp; vibecode your own themed game">Tayyor promptni nusxalab AI da o&#x27;yin yarating</li></ul></div></div>
+  </section>
+
+  <!-- SLIDE 10: 1-Bosqich Yakuni: Do'stingiz O'yinini 30 Soniyada Buzib Ko'ring! -->
+  <section class="slide" data-phase="Tekshiruv|Проверка|Playtest" data-time="35:00–40:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 8 · ПРОВЕРКА СОСЕДА" data-en="MODULE 8 · PARTNER AUDIT">8-MODUL · PARTADOSH TESTI</span></div>
+    <h2 data-ru="Конец 1-й части: 30-секундный тест игры соседа!" data-en="Phase 1 Wrap: 30-Second Partner Break-Test!">1-Bosqich Yakuni: Do'stingiz O'yinini 30 Soniyada Buzib Ko'ring!</h2>
+    <p class="lede" data-ru="Во второй половине урока вы соберете свою игру и проверите у соседа эти 3 пункта." data-en="In Phase 2 you build your own game and run these 3 break-tests on your partner's app.">Tanafusdan so'ng o'zingizning o'yiningizni qurib, partadoshingiz bilan quyidagi 3 testni o'tkazasiz.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Тест 1" data-en="Test 1">1-Test</div><h3 data-ru="Стоп на 0 HP" data-en="Zero HP Stop">0 HP To&#x27;xtashi</h3><p class="p" data-ru="Специально поймайте лазеры — на 0 HP должен быть Game Over!" data-en="Hit lasers on purpose — must stop cleanly at 0 HP!">Ataylab lazerlarga teging — HP 0 da Game Over chiqishi shart!</p></div><div class="box"><div class="tag" data-ru="Тест 2" data-en="Test 2">2-Test</div><h3 data-ru="Чистый Рестарт" data-en="Clean Restart">Toza Restart</h3><p class="p" data-ru="После Restart score = 0, hp = 3, старых объектов нет." data-en="Restart resets score=0, hp=3, and clears old hazards.">Restart bosilganda score = 0, hp = 3 va eski obyektlar yo&#x27;qolsin.</p></div><div class="box"><div class="tag" data-ru="Тест 3" data-en="Test 3">3-Test</div><h3 data-ru="F5 Рекорд" data-en="F5 Best Score">F5 Best Score</h3><p class="p" data-ru="После F5 лучший рекорд должен сохраниться." data-en="Refreshing (F5) must preserve High Score in localStorage.">Sahifani yangilaganda (F5) eng yuqori rekord saqlanib qolsin.</p></div></div>
+  </section>
+
+  <!-- SLIDE QUIZ -->
+  <section class="slide" data-phase="Interaktiv Test|Тест|Interactive Quiz" data-time="40:00–50:00">
+    <div class="eyebrow"><span class="t" data-ru="КИБЕР-ТЕСТ · ПРОВЕРКА ПОНИМАНИЯ" data-en="CYBER QUIZ · KNOWLEDGE CHECK">KIBER-TEST · BILIMNI TEKSHIRISH</span></div>
+    <h2 data-ru="Если у героя осталась 1 жизнь (hp = 1) и он касается лазера, как должен сработать безопасный код?" data-en="If the player has 1 life left (hp = 1) and hits a laser, what should safe game code do?">O&#x27;yinda qahramonning joni (hp = 1) qolganida lazer tegsa, xavfsiz kod qanday ishlashi kerak?</h2>
+    <div class="quiz-box">
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" onclick="checkQuiz(this, false)" data-ru="Опустить hp до -1 и продолжать игру" data-en="Drop hp to -1 and keep running">hp ni -1 ga tushirib o&#x27;yinni davom ettirish</button><button type="button" class="quiz-opt" onclick="checkQuiz(this, true)" data-ru="Вычислить hp = Math.max(0, hp - 1), остановить цикл при hp === 0 и показать Restart" data-en="Set hp = Math.max(0, hp - 1), stop the loop at hp === 0, and show Restart">hp = Math.max(0, hp - 1) qilib, hp === 0 bo&#x27;lganda o&#x27;yinni to&#x27;xtatish va Restart ko&#x27;rsatish</button><button type="button" class="quiz-opt" onclick="checkQuiz(this, false)" data-ru="Удалить сохраненный рекорд bestScore" data-en="Erase the saved bestScore">Rekordni (bestScore) o&#x27;chirib tashlash</button>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+        <button type="button" class="fix-btn" onclick="toggleReveal(this)" data-ru="Показать решение / Fix" data-en="Reveal Solution / Fix">Yechimni ko'rish / Fix</button>
+      </div>
+      <div class="quiz-reveal">
+        <p data-ru="Верно: B! Math.max(0, hp - 1) защищает от отрицательных чисел, а hp === 0 корректно завершает раунд." data-en="Correct: B! Math.max(0, hp - 1) prevents negative HP, and hp === 0 cleanly triggers Game Over.">To&#x27;g&#x27;ri javob: B! Math.max(0, hp - 1) manfiy sonlarni bloklaydi, hp === 0 esa o&#x27;yinni xavfsiz yakunlaydi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE PRACTICE -->
+  <section class="slide" data-phase="Amaliyot|Практика|Hands-on Lab" data-time="50:00–75:00">
+    <div class="eyebrow"><span class="t" data-ru="ПРАКТИЧЕСКАЯ АРЕНА" data-en="HANDS-ON ARENA">AMALIY ARENA</span></div>
+    <h2 data-ru="Арена Cyber Coin Rush и Своя Игра" data-en="Cyber Coin Rush &amp; Custom Game Arena">Cyber Coin Rush &amp; Shaxsiy O&#x27;yin Arena</h2>
+    <p class="lede" data-ru="Выполните 4 миссии в game/index.html, затем сгенерируйте промпт в Game Tuner и соберите свою игру с ИИ!" data-en="Finish all 4 missions in game/index.html, then use Game Tuner&#x27;s prompt to vibecode your own themed mini-game!">game/index.html da 4 ta missiyani bajaring, so&#x27;ng Game Tuner prompti bilan o&#x27;z mavzungizdagi mini-o&#x27;yinni vibecoding qiling!</p>
+    <div class="timer-row">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-3);" data-ru="ТАЙМЕР АРЕНЫ" data-en="ARENA TIMER">ARENA TAYMERI</div>
+        <div class="timer-big" id="timerTxt">25:00</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="fix-btn" id="timerBtn" onclick="toggleTimer()" data-ru="Старт / Пауза" data-en="Start / Pause">Taymer: Boshlash / To'xtatish</button>
+        <a href="game/index.html" target="_blank" class="fix-btn" style="text-decoration:none; background:var(--green);" data-ru="🎮 Открыть Игру Cyber Coin Rush →" data-en="🎮 Launch Cyber Coin Rush Game →">🎮 Cyber Coin Rush O&#x27;yinini Ochish →</a>
+      </div>
+    </div>
+    <div class="box" style="margin-top:16px;">
+      <h3 data-ru="Пошаговый план лаборатории" data-en="Step-by-step Lab Checklist">Amaliyot Bosqichlari</h3>
+      <ol style="margin-left:20px; line-height:1.7;">
+        <li data-ru="Шаг 1 (5 мин): Сыграйте в game/index.html и выполните миссии на 50+ очков и звезду." data-en="Step 1 (5 min): Play game/index.html and complete the 50+ score &amp; star missions.">1-qadam (5 min): game/index.html da o&#x27;ynab, 50+ ball va yulduz missiyalarini bajaring.</li><li data-ru="Шаг 2 (4 мин): Включите Pitfall Test и проверьте баг с отрицательным HP." data-en="Step 2 (4 min): Toggle Pitfall Test to observe negative HP bug behavior.">2-qadam (4 min): Pitfall Test ni yoqib, manfiy HP xatosini o&#x27;z ko&#x27;zingiz bilan ko&#x27;ring.</li><li data-ru="Шаг 3 (12 мин): Настройте тему в Game Tuner, скопируйте промпт и соберите игру с ИИ." data-en="Step 3 (12 min): Pick a theme in Game Tuner, copy prompt, and vibecode your own game.">3-qadam (12 min): Game Tuner da mavzu tanlab, promptni nusxalang va AI da o&#x27;z o&#x27;yiningizni quring.</li><li data-ru="Шаг 4 (4 мин): Проверьте с соседом 0 HP, чистый Restart и сохранение рекорда после F5." data-en="Step 4 (4 min): Peer-test 0 HP Game Over, clean Restart, and F5 High Score persistence.">4-qadam (4 min): Partadoshingiz bilan 0 HP, Restart va F5 High Score testini o&#x27;tkazing.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SLIDE HOMEWORK (3-TIER RUBRIC) -->
+  <section class="slide" data-phase="Uy vazifasi|Домашнее задание|Homework" data-time="75:00–80:00">
+    <div class="eyebrow"><span class="t" data-ru="10-БАЛЛЬНАЯ СИСТЕМА · 3 УРОВНЯ" data-en="10-POINT RUBRIC · 3 TIERS">10 BALLIK MEZON · 3 BOSQICH</span></div>
+    <h2 data-ru="Mustaqil Vazifa va Baholash Standarti" data-en="Independent Homework and Assessment Standards">Mustaqil Vazifa va 10 Ballik Baholash Standarti</h2>
+    <div class="cards-grid">
+      <div class="box">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">1-Bosqich · 4 Ball</div>
+        <h3 data-ru="База / Синтаксис" data-en="Base / Syntax">Baza va Sintaksis</h3>
+        <p data-ru="Создать однофайловую HTML-игру с 4 переменными (score, hp, timeLeft, best), монетами (+10) и лазерами (-1 HP)." data-en="Build a single-file HTML game with 4 variables (score, hp, timeLeft, best), coins (+10), and hazards (-1 HP).">4 ta o'zgaruvchi (score, hp, timeLeft, best) bilan ishlaydigan bitta HTML o'yin yaratish (tanga +10, lazer -1 HP).</p>
+      </div>
+      <div class="box">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">2-Bosqich · 4 Ball</div>
+        <h3 data-ru="Инженерия / Проект" data-en="Engineering / Project">Amaliy Loyiha</h3>
+        <p data-ru="Добавить бонус-звезду (+25), чистую кнопку Restart, сохранение Best Score в localStorage и кнопки ◀ ▶ для касаний." data-en="Add bonus star (+25), clean Restart reset, localStorage Best Score, and on-screen ◀ ▶ touch buttons.">Yulduz bonusi (+25), toza Restart tugmasi, localStorage da Best Score saqlash va telefon/smartboard uchun ◀ ▶ tugmalari.</p>
+      </div>
+      <div class="box">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="2 балла" data-en="2 points">3-Bosqich · 2 Ball</div>
+        <h3 data-ru="Кибер-Вызов / Защита" data-en="Cyber Challenge">Kiber-Chaqiruv</h3>
+        <p data-ru="Добавить звуки (Web Audio API) и 3 защиты границ (стоп на 0 HP, не вылетать за экран, удаление монеты при касании)." data-en="Add Web Audio SFX plus 3 boundary guards (stop at 0 HP, screen clamp, splice collected item).">Ovoz effektlari (Web Audio API) va 3 ta chegaraviy himoya (0 HP da to'xtash, ekrandan chiqmaslik, tanga 1 marta hisoblanishi).</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px;">
+      <p data-ru="Интерактивное выполнение доступно в файле vazifa.html (с автосохранением в LocalStorage) или в печатном листе varaqa.html." data-en="Interactive completion available in vazifa.html (with LocalStorage auto-save) or printable varaqa.html.">Topshiriqni <b>vazifa.html</b> ilovasida (LocalStorage avto-saqlash bilan) yoki <b>varaqa.html</b> qog'oz varaqasida topshirishingiz mumkin.</p>
+    </div>
+  </section>
+</div><!-- /stage -->
+
+<!-- ============================================================
+     BOTTOM-RIGHT FLOATING GLASS DOCK
+     ============================================================ -->
+<div class="floating-dock">
+  <button class="dock-btn nav-btn" onclick="prevSlide()" title="Oldingi slayd (←)" data-title-ru="Предыдущий слайд (←)" data-title-en="Previous slide (←)" aria-label="Oldingi slayd">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button class="dock-btn nav-btn" onclick="nextSlide()" title="Keyingi slayd (→)" data-title-ru="Следующий слайд (→)" data-title-en="Next slide (→)" aria-label="Keyingi slayd">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <span style="width:1px; height:16px; background:var(--rule); margin:0 2px;"></span>
+  <button class="dock-btn lang-btn is-active" data-lang="uz" onclick="setLang('uz')">UZ</button>
+  <button class="dock-btn lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
+  <button class="dock-btn lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+  <span style="width:1px; height:16px; background:var(--rule); margin:0 2px;"></span>
+  <button class="dock-btn" onclick="adjustScale(-0.1)" title="Masshtabni kichraytirish (-)" data-title-ru="Уменьшить масштаб (-)" data-title-en="Zoom out (-)" aria-label="Masshtabni kichraytirish">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+  <button class="dock-btn scale-label-btn" onclick="cycleScale()" title="Masshtabni o'zgartirish yoki tiklash (0)" data-title-ru="Сменить или сбросить масштаб (0)" data-title-en="Cycle or reset scale (0)" aria-label="Masshtab">
+    <span id="scaleLabel">100%</span>
+  </button>
+  <button class="dock-btn" onclick="adjustScale(0.1)" title="Masshtabni kattalashtirish (+)" data-title-ru="Увеличить масштаб (+)" data-title-en="Zoom in (+)" aria-label="Masshtabni kattalashtirish">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+  <span style="width:1px; height:16px; background:var(--rule); margin:0 2px;"></span>
+  <button class="dock-btn" onclick="toggleTheme()" title="Mavzuni almashtirish" data-title-ru="Сменить тему" data-title-en="Toggle Theme" aria-label="Mavzu">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleNotes()" title="O'qituvchi izohlari (N)" data-title-ru="Заметки преподавателя (N)" data-title-en="Teacher Notes (N)" aria-label="Izohlar">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleHelp()" title="Klavishlar yordami (?)" data-title-ru="Справка клавиш (?)" data-title-en="Keyboard Help (?)" aria-label="Yordam">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
+  </button>
+</div>
+
+<!-- ============================================================
+     TEACHER NOTES DRAWER
+     ============================================================ -->
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">
+    <div class="notes-title" data-ru="Конспект Преподавателя и Методика" data-en="Teacher Lesson Notes">O'qituvchi Konspekti va Metodika</div>
+    <button class="dock-btn" onclick="toggleNotes()">✕</button>
+  </div>
+  <div class="notes-content" id="notesContent">
+    <!-- Dynamically loaded per slide -->
+  </div>
+</div>
+
+<!-- ============================================================
+     KEYBOARD HELP MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="helpModal" onclick="if(event.target===this) toggleHelp()">
+  <div class="modal-card">
+    <h3 data-ru="Горячие Клавиши и Навигация" data-en="Keyboard & Touch Navigation">Klaviatura va Boshqaruv Qisqa Yo'llari</h3>
+    <div class="help-grid">
+      <div><kbd>→</kbd> / <kbd>Space</kbd></div>
+      <div data-ru="Следующий слайд" data-en="Next slide">Keyingi slayd</div>
+      <div><kbd>←</kbd></div>
+      <div data-ru="Предыдущий слайд" data-en="Previous slide">Oldingi slayd</div>
+      <div><kbd>L</kbd></div>
+      <div data-ru="Переключение языка (UZ → RU → EN)" data-en="Cycle languages (UZ → RU → EN)">Tilni almashtirish (UZ → RU → EN)</div>
+      <div><kbd>T</kbd></div>
+      <div data-ru="Светлая / Темная тема" data-en="Toggle dark / light theme">Yorug' / Qorong'i mavzu</div>
+      <div><kbd>N</kbd></div>
+      <div data-ru="Методические заметки преподавателя" data-en="Toggle teacher lesson notes">O'qituvchi metodik izohlari</div>
+      <div><kbd>?</kbd></div>
+      <div data-ru="Справка горячих клавиш" data-en="Open this shortcut guide">Ushbu yordam panelini ochish</div>
+      <div><kbd>Esc</kbd></div>
+      <div data-ru="Закрыть панель или окно" data-en="Close modal or drawer">Izoh yoki oynani yopish</div>
+      <div><kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></div>
+      <div data-ru="Масштаб (увеличить / уменьшить / 100%)" data-en="Presentation scale (zoom in / zoom out / reset)">Prezentatsiya masshtabi (kattalashtirish / kichraytirish / 100%)</div>
+    </div>
+    <p style="font-size:13px; color:var(--ink-3);" data-ru="💡 На смартбордах: Смахивайте пальцем вправо/влево для навигации. Масштабируйте двумя пальцами (pinch-to-zoom) или кнопками в правом нижнем углу." data-en="💡 Touch Smartboards: Swipe horizontally to navigate. Pinch with two fingers (pinch-to-zoom) or use dock buttons to scale.">💡 Sensorli doskalarda: Slaydlar orasida o'tish uchun barmog'ingiz bilan suring. Masshtabni ikki barmoq bilan (pinch-to-zoom) yoki o'ng pastdagi tugmalar bilan o'zgartiring.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     CANONICAL JAVASCRIPT CONTROLLER (100% Battle-Tested)
+     ============================================================ -->
+<script>
+var slides = document.querySelectorAll(".slide");
+var total = slides.length;
+var currentLang = "uz";
+document.getElementById("totalSlides").textContent = total;
+
+// URL Query Parameter & Hash Navigation Engine (?slide=X or #X)
+function getSlideFromURL() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var slideParam = params.get("slide") || params.get("p");
+    if (slideParam) {
+      var n = parseInt(slideParam, 10);
+      if (!isNaN(n) && n >= 1 && n <= total) return n - 1;
+    }
+    var hash = window.location.hash || "";
+    var match = hash.match(/(?:#|#slide-)(\d+)/);
+    if (match) {
+      var hn = parseInt(match[1], 10);
+      if (!isNaN(hn) && hn >= 1 && hn <= total) return hn - 1;
+    }
+    var sess = sessionStorage.getItem("target_session_slide_" + window.location.pathname);
+    if (sess) {
+      var sn = parseInt(sess, 10);
+      if (!isNaN(sn) && sn >= 0 && sn < total) return sn;
+    }
+  } catch(e) {}
+  return 0;
+}
+
+function syncSlideToURL(push) {
+  try {
+    sessionStorage.setItem("target_session_slide_" + window.location.pathname, currentSlide.toString());
+    var url = new URL(window.location.href);
+    url.searchParams.set("slide", currentSlide + 1);
+    if (push) {
+      history.pushState({ slide: currentSlide }, "", url.toString());
+    } else {
+      history.replaceState({ slide: currentSlide }, "", url.toString());
+    }
+  } catch(e) {}
+}
+
+var currentSlide = getSlideFromURL();
+
+var TITLES = {
+  "uz": "32-dars: Vibecoding bilan Mini-O'yin: Tangalar, Jonlar (HP) va Taymer",
+  "ru": "Урок 32: Мини-игра с Vibecoding: Монеты, Жизни (HP) и Таймер",
+  "en": "Lesson 32: Vibecoding a Mini-Game: Coins, Lives (HP) & Timer"
+};
+
+var NOTES = {
+  "uz": [
+    [
+      "Titul va Missiya",
+      "Bugun Scratch emas, haqiqiy brauzer o'yini quramiz! Har bir o'quvchi o'yin o'zgaruvchilari va promptlashni o'rganadi.",
+      "Dars maqsadi va 10 ballik mezonni e'lon qiling."
+    ],
+    [
+      "Uy Vazifasi Tahlili",
+      "Kecha 31-darsda 0 dan pastga tushirmaslikni o'rgandik. O'yinda bu unutib qo'yilsa nima bo'lishini ko'rsating.",
+      "Doskada hp = -1 xatosini va Math.max(0, hp-1) yechimini solishtiring."
+    ],
+    [
+      "4 ta O'yin Ustuni",
+      "O'yin bu sehr emas: Sahna, Tsikl, O'zgaruvchi va Qoidalar. Scratch bilan bog'lab tushuntiring.",
+      "4 ta kartani misollar bilan tushuntiring."
+    ],
+    [
+      "4 ta Asosiy O'zgaruvchi",
+      "score, hp, timeLeft va best (localStorage). Qayta yuklaganda best o'chmasligini tushuntiring.",
+      "O'quvchilardan futbol o'yinida qaysi o'zgaruvchilar bo'lishini so'rang."
+    ],
+    [
+      "Harakat va Smartboard",
+      "Savat ekrandan chiqib ketmasligi uchun Math.max/Math.min ishlatiladi. Sensor tugmalar muhim.",
+      "Doskada ◀ ▶ tugmalarini ko'rsating."
+    ],
+    [
+      "To'qnashuv AABB",
+      "To'rtburchaklar kesishishi formulasi va splice() bilan tangani o'chirish zarurati.",
+      "O'quvchilarga: 'Agar splice unutilsa nima bo'ladi?' deb savol bering."
+    ],
+    [
+      "Pitfall Test (3 Xato)",
+      "Manfiy HP, iflos Restart va xato tekshiruvlarni ko'rsating.",
+      "game/index.html da Pitfall tugmasini namoyish qiling."
+    ],
+    [
+      "O'yin Uchun Prompt",
+      "Yomon vs Yaxshi 5 talabli prompt. Game Tuner bu promptni tayyor qilib beradi.",
+      "5 ta bandni o'quvchilar bilan o'qib chiqing."
+    ],
+    [
+      "Cyber Coin Rush Demo",
+      "game/index.html interfeysini tushuntiring: chapda o'yin, o'ngda sozlagich va 4 missiya.",
+      "O'yinni katta ekranda 20 soniya o'ynab ko'rsating."
+    ],
+    [
+      "Partadosh Testi",
+      "2-bosqichdan keyin har bir juftlik 3 ta test bilan do'stining o'yinini sinaydi.",
+      "30 soniyalik test qoidalarini eslating."
+    ],
+    [
+      "Kiber-Quiz",
+      "O'quvchilar javob berishsin, keyin R / Fix tugmasi bilan to'g'ri javobni oching.",
+      "Barcha qo'l ko'tarib javob bergandan so'ng Fix ni bosing."
+    ],
+    [
+      "25 Minutlik Arena",
+      "Taymerni yoqing! O'quvchilar avval 4 missiyani bajaradi, keyin o'z o'yinini vibecoding qiladi.",
+      "Taymerni bosing va sinf bo'ylab yuring."
+    ],
+    [
+      "Uy Vazifasi (10 Ball)",
+      "3 darajali uy vazifasi va vazifa.html / varaqa.html ni tushuntiring.",
+      "Eng yaxshi o'yinlarni e'tirof eting va darsni yakunlang."
+    ]
+  ],
+  "ru": [
+    [
+      "Титул и Миссия",
+      "Сегодня не Scratch, а настоящая браузерная игра! Изучим переменные игры и промптинг.",
+      "Объявите цель урока и 10-балльную шкалу."
+    ],
+    [
+      "Разбор Д/З",
+      "Вчера на 31-м уроке мы разбирали нижний предел 0. Покажите, что будет в игре без этой проверки.",
+      "Сравните баг hp = -1 и Math.max(0, hp - 1)."
+    ],
+    [
+      "4 Столпа Игры",
+      "Игра — не магия: Сцена, Цикл, Переменные и Правила. Свяжите с опытом в Scratch.",
+      "Разберите каждую из 4 карточек."
+    ],
+    [
+      "4 Переменные",
+      "score, hp, timeLeft и best. Объясните, зачем хранить рекорд в localStorage.",
+      "Спросите у класса, какие переменные нужны в футбольной игре."
+    ],
+    [
+      "Движение и Сенсор",
+      "Чтобы корзина не улетала за экран, используем Math.max/Math.min и сенсорные кнопки.",
+      "Покажите границы экрана на доске."
+    ],
+    [
+      "Столкновения AABB",
+      "Формула пересечения прямоугольников и важность удаления монеты через splice().",
+      "Спросите класс: что будет, если забыть splice()?"
+    ],
+    [
+      "Pitfall Тест",
+      "Покажите 3 частых бага ИИ: отрицательный HP, грязный рестарт и утечки.",
+      "Продемонстрируйте кнопку Pitfall в game/index.html."
+    ],
+    [
+      "Промпт для Игры",
+      "Плохой промпт против 5 четких требований. Game Tuner собирает его автоматически.",
+      "Прочитайте 5 пунктов вместе с классом."
+    ],
+    [
+      "Демо Cyber Coin Rush",
+      "Покажите интерфейс game/index.html: слева игра, справа тюнер и 4 миссии.",
+      "Сыграйте 20 секунд на проекторе."
+    ],
+    [
+      "Тест Соседа",
+      "В конце практики пары проверяют друг друга по 3 строгим тестам.",
+      "Напомните про тест 0 HP, Restart и F5."
+    ],
+    [
+      "Кибер-Квиз",
+      "Соберите ответы учеников, затем откройте решение кнопкой Fix.",
+      "Обсудите, почему вариант B правильный."
+    ],
+    [
+      "Арена 25 Минут",
+      "Запустите таймер! Сначала 4 миссии в студии, затем сборка своей игры с ИИ.",
+      "Включите таймер и помогайте парам."
+    ],
+    [
+      "Домашнее Задание",
+      "Объясните 3 уровня (4+4+2) и интерактивный файл vazifa.html.",
+      "Похвалите лучшие проекты и завершите урок."
+    ]
+  ],
+  "en": [
+    [
+      "Title & Mission",
+      "Today we leave Scratch behind and build a real browser game with variables and prompting!",
+      "Present the goal and 10-point rubric."
+    ],
+    [
+      "HW Autopsy",
+      "Yesterday we covered 0-floor guards. Show how forgetting it breaks a game.",
+      "Compare hp = -1 bug vs Math.max(0, hp - 1)."
+    ],
+    [
+      "4 Pillars of Games",
+      "Games aren't magic: Stage, Loop, Variables, Rules. Connect to their Scratch experience.",
+      "Walk through all 4 cards."
+    ],
+    [
+      "Core Variables",
+      "Explain score, hp, timeLeft, and localStorage bestScore.",
+      "Ask students what variables a soccer game needs."
+    ],
+    [
+      "Motion & Controls",
+      "Clamp paddle coordinates and support keyboard, pointer drag, and touch buttons.",
+      "Demonstrate screen bounds on board."
+    ],
+    [
+      "AABB Collision",
+      "Explain bounding box overlap and why items must be spliced on hit.",
+      "Ask what happens if splice() is omitted."
+    ],
+    [
+      "Pitfall Test",
+      "Highlight the 3 common AI game bugs before students test them.",
+      "Demo Pitfall toggle in game/index.html."
+    ],
+    [
+      "Game Prompting",
+      "Contrast vague prompts with explicit 5-requirement game specs.",
+      "Review all 5 requirements with students."
+    ],
+    [
+      "Cyber Coin Rush Tour",
+      "Walk through game/index.html: HUD, Pitfall switch, Tuner, and 4 missions.",
+      "Play a quick 20s live demo on projector."
+    ],
+    [
+      "Partner Playtest",
+      "Pairs will break-test each other's games using 3 checks.",
+      "Remind students of 0 HP, Restart, and F5 tests."
+    ],
+    [
+      "Cyber Quiz",
+      "Collect student answers before clicking Reveal / Fix.",
+      "Discuss why option B prevents negative HP."
+    ],
+    [
+      "25-Min Arena",
+      "Start the timer! Complete 4 studio missions, then vibecode custom game.",
+      "Click timer and circulate to support pairs."
+    ],
+    [
+      "Tiered Homework",
+      "Explain the 3-tier rubric (4+4+2) and vazifa.html auto-save.",
+      "Celebrate top demos and wrap up."
+    ]
+  ]
+};
+
+function updateSlide(skipSync) {
+  slides.forEach(function(s, idx) {
+    s.classList.toggle("is-on", idx === currentSlide);
+  });
+  document.getElementById("currSlide").textContent = currentSlide + 1;
+  
+  var activeSlide = slides[currentSlide];
+  var phaseData = activeSlide.getAttribute("data-phase") || "Dars|Урок|Lesson";
+  var parts = phaseData.split("|");
+  var phaseText = currentLang === "ru" ? (parts[1] || parts[0]) : (currentLang === "en" ? (parts[2] || parts[0]) : parts[0]);
+  document.getElementById("phasePill").textContent = phaseText;
+
+  var noteList = NOTES[currentLang] || NOTES.uz;
+  var triplet = noteList[currentSlide] || ["Izoh", "", ""];
+  document.getElementById("notesContent").innerHTML = "<b>" + triplet[0] + "</b><p style='margin:6px 0;'>“" + triplet[1] + "”</p><small style='color:var(--accent); font-weight:700;'>" + triplet[2] + "</small>";
+
+  if (!skipSync) {
+    syncSlideToURL(false);
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < total - 1) {
+    currentSlide++;
+    syncSlideToURL(true);
+    updateSlide(true);
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 0) {
+    currentSlide--;
+    syncSlideToURL(true);
+    updateSlide(true);
+  }
+}
+
+function goToSlide(n) {
+  if (n >= 0 && n < total && n !== currentSlide) {
+    currentSlide = n;
+    syncSlideToURL(true);
+    updateSlide(true);
+  }
+}
+
+window.addEventListener("popstate", function(e) {
+  var target = getSlideFromURL();
+  if (target !== currentSlide) {
+    currentSlide = target;
+    updateSlide(true);
+  }
+});
+
+window.addEventListener("hashchange", function() {
+  var target = getSlideFromURL();
+  if (target !== currentSlide) {
+    currentSlide = target;
+    updateSlide(true);
+  }
+});
+
+// In-Place i18n Engine (Zero-Blank Fallback Guarantee)
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute("lang", lang);
+  document.querySelectorAll(".lang-btn").forEach(function(btn) {
+    btn.classList.toggle("is-active", btn.getAttribute("data-lang") === lang);
+  });
+  
+  var attr = "data-" + lang;
+  var titleAttr = "data-title-" + lang;
+
+  var translatable = document.querySelectorAll("[data-ru], [data-en]");
+  translatable.forEach(function(el) {
+    var isSvgText = (el.tagName && el.tagName.toLowerCase() === "text");
+    if (!el.hasAttribute("data-uz-orig")) {
+      el.setAttribute("data-uz-orig", isSvgText ? el.textContent : el.innerHTML);
+    }
+    var targetVal = (lang === "uz") ? el.getAttribute("data-uz-orig") : (el.getAttribute(attr) || el.getAttribute("data-uz-orig"));
+    if (isSvgText) {
+      el.textContent = targetVal;
+    } else {
+      el.innerHTML = targetVal;
+    }
+  });
+
+  // Also update titles for tooltips
+  var titleElements = document.querySelectorAll("[data-title-ru], [data-title-en]");
+  titleElements.forEach(function(el) {
+    if (!el.hasAttribute("data-title-uz-orig")) {
+      el.setAttribute("data-title-uz-orig", el.getAttribute("title") || "");
+    }
+    if (lang === "uz") {
+      el.setAttribute("title", el.getAttribute("data-title-uz-orig"));
+    } else {
+      var tVal = el.getAttribute(titleAttr);
+      el.setAttribute("title", tVal ? tVal : el.getAttribute("data-title-uz-orig"));
+    }
+  });
+
+  updateSlide(true);
+  try { localStorage.setItem("target_lang", lang); } catch(e) {}
+}
+
+function toggleTheme() {
+  var cur = document.documentElement.getAttribute("data-theme") || "light";
+  var next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("target_theme", next); } catch(e) {}
+}
+
+function toggleNotes() {
+  document.getElementById("notesDrawer").classList.toggle("open");
+}
+
+function toggleHelp() {
+  document.getElementById("helpModal").classList.toggle("open");
+}
+
+// Interactive Quiz Logic
+function checkQuiz(btn, isCorrect) {
+  var parent = btn.parentElement;
+  parent.querySelectorAll(".quiz-opt").forEach(function(opt) {
+    opt.classList.remove("correct", "wrong");
+  });
+  if (isCorrect) {
+    btn.classList.add("correct");
+  } else {
+    btn.classList.add("wrong");
+  }
+}
+
+function toggleReveal(btn) {
+  var reveal = btn.nextElementSibling;
+  if (reveal.style.display === "block") {
+    reveal.style.display = "none";
+  } else {
+    reveal.style.display = "block";
+  }
+}
+
+// Practical Timer Logic
+var timerSeconds = 25 * 60;
+var timerInterval = null;
+function toggleTimer() {
+  var btn = document.getElementById("timerBtn");
+  var txt = document.getElementById("timerTxt");
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    btn.style.background = "var(--accent)";
+  } else {
+    btn.style.background = "var(--green)";
+    timerInterval = setInterval(function() {
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        txt.textContent = "00:00 - Vaqt tugadi!";
+        return;
+      }
+      timerSeconds--;
+      var m = Math.floor(timerSeconds / 60);
+      var s = timerSeconds % 60;
+      txt.textContent = (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }, 1000);
+  }
+}
+
+// ============================================================
+// PRESENTATION SCALE CONTROLLER (Direct in-deck zoom & Smartboard pinch)
+// ============================================================
+var currentScale = 1.0;
+var MIN_SCALE = 0.6;
+var MAX_SCALE = 1.6;
+
+function setScale(scale) {
+  currentScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(scale * 100) / 100));
+  document.documentElement.style.setProperty("--deck-scale", currentScale);
+  var slidesList = document.querySelectorAll(".slide");
+  slidesList.forEach(function(s) {
+    s.style.zoom = currentScale;
+  });
+  var lbl = document.getElementById("scaleLabel");
+  if (lbl) {
+    lbl.textContent = Math.round(currentScale * 100) + "%";
+  }
+  try { localStorage.setItem("target_scale", currentScale.toString()); } catch(e) {}
+}
+
+function adjustScale(delta) {
+  var next = Math.round((currentScale + delta) * 10) / 10;
+  setScale(next);
+}
+
+function resetScale() {
+  setScale(1.0);
+}
+
+function cycleScale() {
+  var presets = [1.0, 1.15, 1.3, 1.5, 0.85];
+  var next = presets[0];
+  for (var i = 0; i < presets.length; i++) {
+    if (Math.abs(presets[i] - currentScale) < 0.05) {
+      next = presets[(i + 1) % presets.length];
+      break;
+    }
+  }
+  setScale(next);
+}
+
+// Keyboard Navigation
+document.addEventListener("keydown", function(e) {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+  else if (e.key === "l" || e.key === "L") {
+    var order = ["uz", "ru", "en"];
+    setLang(order[(order.indexOf(currentLang) + 1) % 3]);
+  } else if (e.key === "t" || e.key === "T") { toggleTheme(); }
+  else if (e.key === "n" || e.key === "N") { toggleNotes(); }
+  else if (e.key === "?" || e.key === "/") { toggleHelp(); }
+  else if (e.key === "+" || e.key === "=") { adjustScale(0.1); }
+  else if (e.key === "-" || e.key === "_") { adjustScale(-0.1); }
+  else if (e.key === "0") { resetScale(); }
+  else if ((e.altKey && (e.key === "s" || e.key === "S")) || (e.ctrlKey && e.shiftKey && (e.key === "s" || e.key === "S"))) {
+    e.preventDefault();
+    toggleTeacherSolutionMode();
+  }
+  else if (e.key === "Escape") {
+    document.getElementById("notesDrawer").classList.remove("open");
+    document.getElementById("helpModal").classList.remove("open");
+  }
+});
+
+// Touch / Swipe Navigation & Smartboard Pinch-to-Zoom
+var touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+var initialPinchDist = 0, pinchStartScale = 1.0;
+
+document.addEventListener("touchstart", function(e) {
+  if (e.touches && e.touches.length === 2) {
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    initialPinchDist = Math.hypot(dx, dy);
+    pinchStartScale = currentScale;
+  } else if (e.touches && e.touches.length === 1) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }
+}, { passive: true });
+
+document.addEventListener("touchmove", function(e) {
+  if (e.touches && e.touches.length === 2 && initialPinchDist > 0) {
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    var dist = Math.hypot(dx, dy);
+    var ratio = dist / initialPinchDist;
+    var targetScale = Math.round(pinchStartScale * ratio * 10) / 10;
+    if (Math.abs(targetScale - currentScale) >= 0.05) {
+      setScale(targetScale);
+    }
+  }
+}, { passive: true });
+
+document.addEventListener("touchend", function(e) {
+  if (e.touches && e.touches.length < 2) {
+    initialPinchDist = 0;
+  }
+  if (e.changedTouches && e.changedTouches.length === 1 && initialPinchDist === 0) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    var dt = Date.now() - touchStartTime;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 800) {
+      var target = e.target;
+      if (target.closest("input, textarea, select, button, .quiz-box, .code-snippet, .notes-drawer")) return;
+      if (dx < 0) { nextSlide(); } else { prevSlide(); }
+    }
+  }
+}, { passive: true });
+
+// ============================================================
+// SECRET TEACHER SOLUTION CONTROLLER (?sol=1, Alt+S, or Triple-Tap Counter)
+// ============================================================
+var counterTapCount = 0;
+var counterTapTimer = null;
+
+function handleCounterTap() {
+  counterTapCount++;
+  clearTimeout(counterTapTimer);
+  if (counterTapCount >= 3) {
+    counterTapCount = 0;
+    toggleTeacherSolutionMode();
+  } else {
+    counterTapTimer = setTimeout(function() { counterTapCount = 0; }, 700);
+  }
+}
+
+function checkTeacherSolutionMode() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var isTeacher = params.has("sol") || params.has("solution") || params.has("teacher") || params.get("mode") === "teacher";
+    if (!isTeacher && sessionStorage.getItem("target_teacher_mode") === "1") {
+      isTeacher = true;
+    }
+    if (isTeacher) {
+      document.documentElement.setAttribute("data-show-solutions", "true");
+    }
+  } catch(e) {}
+}
+
+function toggleTeacherSolutionMode() {
+  var cur = document.documentElement.getAttribute("data-show-solutions") === "true";
+  var next = !cur;
+  document.documentElement.setAttribute("data-show-solutions", next ? "true" : "false");
+  try {
+    sessionStorage.setItem("target_teacher_mode", next ? "1" : "0");
+    var url = new URL(window.location.href);
+    if (next) {
+      url.searchParams.set("sol", "1");
+    } else {
+      url.searchParams.delete("sol");
+      url.searchParams.delete("solution");
+      url.searchParams.delete("teacher");
+      url.searchParams.delete("mode");
+    }
+    history.replaceState(null, "", url.toString());
+  } catch(e) {}
+  showSolutionToast(next);
+}
+
+function showSolutionToast(active) {
+  var toast = document.getElementById("teacherToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "teacherToast";
+    toast.style.cssText = "position:fixed; top:20px; right:20px; z-index:99999; padding:10px 18px; border-radius:10px; font-family:'Manrope',sans-serif; font-size:12.5px; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,0.3); transition:all 0.3s ease; pointer-events:none;";
+    document.body.appendChild(toast);
+  }
+  if (active) {
+    toast.style.background = "#10B981";
+    toast.style.color = "#FFFFFF";
+    toast.textContent = currentLang === "ru" ? "🔓 Режим учителя: Решения и файлы .sb3 открыты!" : (currentLang === "en" ? "🔓 Teacher Mode: Solutions & .sb3 revealed!" : "🔓 O'qituvchi rejimi: Oltin yechimlar ochildi!");
+  } else {
+    toast.style.background = "#374151";
+    toast.style.color = "#E5E7EB";
+    toast.textContent = currentLang === "ru" ? "🔒 Решения скрыты от учеников" : (currentLang === "en" ? "🔒 Solutions hidden from students" : "🔒 Oltin yechimlar yashirildi");
+  }
+  toast.style.opacity = "1";
+  toast.style.transform = "translateY(0)";
+  setTimeout(function() {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(-10px)";
+  }, 2400);
+}
+
+// Lifecycle Init
+function initPresentation() {
+  checkTeacherSolutionMode();
+  var savedTheme = "light";
+  try { savedTheme = localStorage.getItem("target_theme") || "light"; } catch(e) {}
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  var savedLang = "uz";
+  try {
+    var initParams = new URLSearchParams(window.location.search);
+    var initLang = initParams.get("lang");
+    savedLang = initLang || localStorage.getItem("target_lang") || "uz";
+  } catch(e) {}
+  setLang(savedLang);
+
+  var savedScale = 1.0;
+  try {
+    var rawScale = localStorage.getItem("target_scale");
+    if (rawScale) savedScale = parseFloat(rawScale);
+  } catch(e) {}
+  if (savedScale && !isNaN(savedScale) && savedScale >= MIN_SCALE && savedScale <= MAX_SCALE) {
+    setScale(savedScale);
+  } else {
+    setScale(1.0);
+  }
+
+  currentSlide = getSlideFromURL();
+  updateSlide(true);
+  syncSlideToURL(false);
+}
+
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", initPresentation);
+} else {
+  initPresentation();
+}
+</script>
+</body>
+</html>

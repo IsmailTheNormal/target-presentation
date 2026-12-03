@@ -28,6 +28,7 @@ import os
 import sys
 import json
 import re
+import html
 import argparse
 import subprocess
 
@@ -77,6 +78,10 @@ def slugify(text):
     text = re.sub(r"[^\w\s-]", "", text)
     text = re.sub(r"[\s_]+", "-", text).strip("-")
     return text
+
+def attr_esc(val):
+    return html.escape(str(val or ""), quote=True)
+
 
 def ensure_i18n_dict(val, default_uz="", default_ru=None, default_en=None):
     if default_ru is None:
@@ -131,28 +136,60 @@ def build_presentation_html(spec):
     deck_title_en = f"Lesson {lesson_no}: {title['en']}"
 
     tpl = re.sub(r"<title[^>]*>.*?</title>",
-                 f'<title data-ru="{deck_title_ru}" data-en="{deck_title_en}">{deck_title_uz}</title>',
+                 f'<title data-ru="{attr_esc(deck_title_ru)}" data-en="{attr_esc(deck_title_en)}">{html.escape(deck_title_uz)}</title>',
                  tpl)
 
-    # Floating brand tag
+    # Floating brand tag (replace only the top floating brand pill tag)
     tpl = re.sub(r'<span class="tag"[^>]*>.*?</span>',
-                 f'<span class="tag" data-ru="{cinfo["label_ru"].upper()}" data-en="{cinfo["label_en"].upper()}">{cinfo["label_uz"].upper()}</span>',
-                 tpl)
+                 f'<span class="tag" data-ru="{attr_esc(cinfo["label_ru"].upper())}" data-en="{attr_esc(cinfo["label_en"].upper())}">{html.escape(cinfo["label_uz"].upper())}</span>',
+                 tpl, count=1)
+
+    # Ensure extra layout classes (.cards-grid, .box, .hero-split, .callout, .tag) used in slides have crisp styling
+    extra_css = """
+/* Compiler Layout Extensions */
+.hero-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+.cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 900px) { .hero-split, .cards-grid { grid-template-columns: 1fr !important; } }
+.box {
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 14px;
+  padding: clamp(14px, 1.8vw, 22px); box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.box .tag {
+  font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink);
+  background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; width: fit-content;
+}
+.callout {
+  background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow-card);
+}
+.timer-row {
+  margin-top: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  justify-content: space-between; background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 14px; padding: 16px 20px; box-shadow: var(--shadow-card);
+}
+.timer-big {
+  font-family: "JetBrains Mono", monospace; font-size: clamp(28px, 3vw, 40px);
+  font-weight: 800; color: var(--accent); letter-spacing: -0.02em;
+}
+</style>"""
+    tpl = tpl.replace("</style>", extra_css, 1)
 
     # TITLES dict formatted with indent for verify_i18n.py compatibility
     titles_dict = {"uz": deck_title_uz, "ru": deck_title_ru, "en": deck_title_en}
     titles_json = json.dumps(titles_dict, ensure_ascii=False, indent=2)
-    tpl = re.sub(r'var TITLES\s*=\s*\{[\s\S]*?\};', f'var TITLES = {titles_json};', tpl)
+    tpl = re.sub(r'var TITLES\s*=\s*\{[\s\S]*?\};', lambda m: f'var TITLES = {titles_json};', tpl)
 
     # Build Slides
     slides_markup = []
     
     # Slide 1: Titul
     s1 = f"""  <!-- SLIDE 1: TITUL -->
-  <section class="slide current" data-phase="Kirish|Введение|Intro" data-time="00:00–04:00">
-    <div class="eyebrow"><span class="t" data-ru="{cinfo['label_ru']} · {week}-Я НЕДЕЛЯ · УРОК {lesson_no}" data-en="{cinfo['label_en']} · WEEK {week} · LESSON {lesson_no}">{cinfo['label_uz']} · {week}-HAFTA · {lesson_no}-DARS</span></div>
-    <h1 class="display" data-ru="{title['ru']}" data-en="{title['en']}">{title['uz']}</h1>
-    <p class="lede" data-ru="{lede['ru']}" data-en="{lede['en']}">{lede['uz']}</p>
+  <section class="slide is-on" data-phase="Kirish|Введение|Intro" data-time="00:00–04:00">
+    <div class="eyebrow"><span class="t" data-ru="{attr_esc(cinfo['label_ru'])} · {week}-Я НЕДЕЛЯ · УРОК {lesson_no}" data-en="{attr_esc(cinfo['label_en'])} · WEEK {week} · LESSON {lesson_no}">{html.escape(cinfo['label_uz'])} · {week}-HAFTA · {lesson_no}-DARS</span></div>
+    <h1 class="display" data-ru="{attr_esc(title['ru'])}" data-en="{attr_esc(title['en'])}">{html.escape(title['uz'])}</h1>
+    <p class="lede" data-ru="{attr_esc(lede['ru'])}" data-en="{attr_esc(lede['en'])}">{html.escape(lede['uz'])}</p>
     <div class="hero-split">
       <div class="box">
         <div class="tag" data-ru="Формат урока" data-en="Class Format">{duration} daqiqalik {'Juftlik Blok' if duration > 45 else 'Yakka Dars'}</div>
@@ -209,25 +246,25 @@ def build_presentation_html(spec):
     <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
       <div class="box" style="border-left:4px solid var(--accent);">
         <div class="tag" style="color:var(--accent-ink);" data-ru="Типичная ошибка" data-en="Common Pitfall">Xato Tahlili (Pitfall)</div>
-        <h3 data-ru="{pit_t['ru']}" data-en="{pit_t['en']}">{pit_t['uz']}</h3>
-        <p data-ru="{pit_d['ru']}" data-en="{pit_d['en']}">{pit_d['uz']}</p>
-        <pre class="code-block" style="margin-top:8px;"><code>{pitfall.get('code', '// Buggy snippet')}</code></pre>
+        <h3 data-ru="{attr_esc(pit_t['ru'])}" data-en="{attr_esc(pit_t['en'])}">{html.escape(pit_t['uz'])}</h3>
+        <p data-ru="{attr_esc(pit_d['ru'])}" data-en="{attr_esc(pit_d['en'])}">{html.escape(pit_d['uz'])}</p>
+        <pre class="code-block" style="margin-top:8px;"><code>{html.escape(pitfall.get('code', '// Buggy snippet'))}</code></pre>
       </div>
       <div class="box" style="border-left:4px solid var(--green);">
-        <div class="tag" style="color:var(--green);" data-ru="Золотой стандарт" data-en="Golden Standard">Oltin Yechim (Best Practice)</div>
-        <h3 data-ru="{sol_t['ru']}" data-en="{sol_t['en']}">{sol_t['uz']}</h3>
-        <p data-ru="{sol_d['ru']}" data-en="{sol_d['en']}">{sol_d['uz']}</p>
-        <pre class="code-block" style="margin-top:8px;"><code>{solution.get('code', '// Verified snippet')}</code></pre>
+        <div class="tag" style="color:var(--green); background:var(--green-soft);" data-ru="Золотой стандарт" data-en="Golden Standard">Oltin Yechim (Best Practice)</div>
+        <h3 data-ru="{attr_esc(sol_t['ru'])}" data-en="{attr_esc(sol_t['en'])}">{html.escape(sol_t['uz'])}</h3>
+        <p data-ru="{attr_esc(sol_d['ru'])}" data-en="{attr_esc(sol_d['en'])}">{html.escape(sol_d['uz'])}</p>
+        <pre class="code-block" style="margin-top:8px;"><code>{html.escape(solution.get('code', '// Verified snippet'))}</code></pre>
       </div>
     </div>
     <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
       <div class="box">
         <div class="tag" data-ru="Блиц-контроль (30 сек)" data-en="30s Blitz Check">30s Blits-Nazorat</div>
-        <p data-ru="{blitz_t['ru']}" data-en="{blitz_t['en']}">{blitz_t['uz']}</p>
+        <p data-ru="{attr_esc(blitz_t['ru'])}" data-en="{attr_esc(blitz_t['en'])}">{html.escape(blitz_t['uz'])}</p>
       </div>
       <div class="box">
         <div class="tag" data-ru="Мост к уроку" data-en="Bridge to Topic">Yangi Darsga Ko'prik</div>
-        <p data-ru="{bridge_t['ru']}" data-en="{bridge_t['en']}">{bridge_t['uz']}</p>
+        <p data-ru="{attr_esc(bridge_t['ru'])}" data-en="{attr_esc(bridge_t['en'])}">{html.escape(bridge_t['uz'])}</p>
       </div>
     </div>
   </section>"""
@@ -319,24 +356,23 @@ def build_presentation_html(spec):
     opts_html = []
     for opt in quiz["options"]:
         opt_t = ensure_i18n_dict(opt)
-        cls = "quiz-opt correct" if opt.get("correct") else "quiz-opt"
-        opts_html.append(f'<button type="button" class="{cls}" onclick="checkQuiz(this)" data-ru="{opt_t["ru"]}" data-en="{opt_t["en"]}">{opt_t["uz"]}</button>')
+        is_corr = "true" if opt.get("correct") else "false"
+        opts_html.append(f'<button type="button" class="quiz-opt" onclick="checkQuiz(this, {is_corr})" data-ru="{attr_esc(opt_t["ru"])}" data-en="{attr_esc(opt_t["en"])}">{html.escape(opt_t["uz"])}</button>')
 
     quiz_time = get_slide_time(target_total - 2, target_total)
     quiz_slide = f"""  <!-- SLIDE QUIZ -->
   <section class="slide" data-phase="Interaktiv Test|Тест|Interactive Quiz" data-time="{quiz_time}">
     <div class="eyebrow"><span class="t" data-ru="КИБЕР-ТЕСТ · ПРОВЕРКА ПОНИМАНИЯ" data-en="CYBER QUIZ · KNOWLEDGE CHECK">KIBER-TEST · BILIMNI TEKSHIRISH</span></div>
-    <h2 data-ru="{q_text['ru']}" data-en="{q_text['en']}">{q_text['uz']}</h2>
+    <h2 data-ru="{attr_esc(q_text['ru'])}" data-en="{attr_esc(q_text['en'])}">{html.escape(q_text['uz'])}</h2>
     <div class="quiz-box">
       <div class="quiz-options">
         {"".join(opts_html)}
       </div>
-      <div class="quiz-feedback" id="quizFeedback"></div>
       <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
-        <button type="button" class="dock-btn" onclick="toggleQuizReveal()" data-ru="Показать решение (R)" data-en="Reveal Solution (R)">Yechimni ko'rish (R)</button>
+        <button type="button" class="fix-btn" onclick="toggleReveal(this)" data-ru="Показать решение / Fix" data-en="Reveal Solution / Fix">Yechimni ko'rish / Fix</button>
       </div>
-      <div class="quiz-reveal" id="quizReveal" hidden>
-        <p data-ru="{q_rev['ru']}" data-en="{q_rev['en']}">{q_rev['uz']}</p>
+      <div class="quiz-reveal">
+        <p data-ru="{attr_esc(q_rev['ru'])}" data-en="{attr_esc(q_rev['en'])}">{html.escape(q_rev['uz'])}</p>
       </div>
     </div>
   </section>"""
@@ -351,19 +387,37 @@ def build_presentation_html(spec):
     })
     prac_t = ensure_i18n_dict(practice["title"])
     prac_task = ensure_i18n_dict(practice["task"])
-    p_steps = "".join([f'<li data-ru="{s}" data-en="{s}">{s}</li>' for s in practice["steps"]])
+    prac_min = int(practice.get("time_min", 25 if duration >= 70 else 12))
+    step_items = []
+    for s in practice["steps"]:
+        s_t = ensure_i18n_dict(s)
+        step_items.append(f'<li data-ru="{attr_esc(s_t["ru"])}" data-en="{attr_esc(s_t["en"])}">{html.escape(s_t["uz"])}</li>')
+    p_steps = "".join(step_items)
+
+    app_btn_html = ""
+    if practice.get("app_url"):
+        app_lbl = ensure_i18n_dict(
+            practice.get("app_label"),
+            default_uz="Interaktiv Loyihani Ochish →",
+            default_ru="Открыть Интерактивный Проект →",
+            default_en="Launch Interactive Project →"
+        )
+        app_btn_html = f'<a href="{attr_esc(practice["app_url"])}" target="_blank" class="fix-btn" style="text-decoration:none; background:var(--green);" data-ru="{attr_esc(app_lbl["ru"])}" data-en="{attr_esc(app_lbl["en"])}">{html.escape(app_lbl["uz"])}</a>'
 
     prac_time = get_slide_time(target_total - 1, target_total)
     prac_slide = f"""  <!-- SLIDE PRACTICE -->
   <section class="slide" data-phase="Amaliyot|Практика|Hands-on Lab" data-time="{prac_time}">
     <div class="eyebrow"><span class="t" data-ru="ПРАКТИЧЕСКАЯ АРЕНА" data-en="HANDS-ON ARENA">AMALIY ARENA</span></div>
-    <h2 data-ru="{prac_t['ru']}" data-en="{prac_t['en']}">{prac_t['uz']}</h2>
-    <p class="lede" data-ru="{prac_task['ru']}" data-en="{prac_task['en']}">{prac_task['uz']}</p>
-    <div class="timer-box">
-      <div class="timer-display" id="timerDisplay">25:00</div>
-      <div class="timer-controls">
-        <button type="button" class="dock-btn" onclick="startTimer(25*60)" data-ru="Старт (25 мин)" data-en="Start (25 min)">Boshlash (25 min)</button>
-        <button type="button" class="dock-btn" onclick="resetTimer()" data-ru="Сброс" data-en="Reset">Qayta o'rnatish</button>
+    <h2 data-ru="{attr_esc(prac_t['ru'])}" data-en="{attr_esc(prac_t['en'])}">{html.escape(prac_t['uz'])}</h2>
+    <p class="lede" data-ru="{attr_esc(prac_task['ru'])}" data-en="{attr_esc(prac_task['en'])}">{html.escape(prac_task['uz'])}</p>
+    <div class="timer-row">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-3);" data-ru="ТАЙМЕР АРЕНЫ" data-en="ARENA TIMER">ARENA TAYMERI</div>
+        <div class="timer-big" id="timerTxt">{prac_min:02d}:00</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="fix-btn" id="timerBtn" onclick="toggleTimer()" data-ru="Старт / Пауза" data-en="Start / Pause">Taymer: Boshlash / To'xtatish</button>
+        {app_btn_html}
       </div>
     </div>
     <div class="box" style="margin-top:16px;">
@@ -431,11 +485,14 @@ def build_presentation_html(spec):
                  lambda m: f'<div class="stage">\n{all_slides_html}\n</div><!-- /stage -->',
                  tpl)
 
-    # Generate NOTES matching exact slide count
+    # Generate NOTES matching exact slide count + sync timerSeconds & totalSlides
     slides_count = len(slides_markup)
+    tpl = tpl.replace('<span id="totalSlides">6</span>', f'<span id="totalSlides">{slides_count}</span>')
+    tpl = re.sub(r'var timerSeconds\s*=\s*15\s*\*\s*60;', f'var timerSeconds = {prac_min} * 60;', tpl)
     notes_obj = generate_notes_array(slides_count, spec.get("notes"))
     notes_json = json.dumps(notes_obj, ensure_ascii=False, indent=2)
-    tpl = re.sub(r'var NOTES\s*=\s*\{[\s\S]*?\};', f'var NOTES = {notes_json};', tpl)
+    # Lambda replacement: re.sub otherwise interprets backslashes (e.g. \d, \+) in notes JSON as escape sequences
+    tpl = re.sub(r'var NOTES\s*=\s*\{[\s\S]*?\};', lambda m: f'var NOTES = {notes_json};', tpl)
 
     return tpl
 
@@ -475,11 +532,22 @@ def build_varaqa_html(spec):
     tpl = tpl.replace("{{MISSION_RU}}", mission["ru"])
     tpl = tpl.replace("{{MISSION_EN}}", mission["en"])
 
+    tpl = tpl.replace('href="/assets/favicon.svg"', 'href="../../../../assets/favicon.svg"')
+    tpl = tpl.replace('href="/index.html"', 'href="../../../../index.html"')
+
+    var_spec = spec.get("varaqa", {})
+
     # Section 1
-    tpl = tpl.replace("{{SEC1_TITLE_UZ}}", "Arxitektura va Asosiy Mexanizmlar")
-    tpl = tpl.replace("{{SEC1_TITLE_RU}}", "Архитектура и Ключевые Механизмы")
-    tpl = tpl.replace("{{SEC1_TITLE_EN}}", "Architecture and Key Mechanisms")
-    sec1_html = """    <div class="box-grid">
+    s1_title = ensure_i18n_dict(
+        var_spec.get("sec1_title"),
+        default_uz="Arxitektura va Asosiy Mexanizmlar",
+        default_ru="Архитектура и Ключевые Механизмы",
+        default_en="Architecture and Key Mechanisms"
+    )
+    tpl = tpl.replace("{{SEC1_TITLE_UZ}}", s1_title["uz"])
+    tpl = tpl.replace("{{SEC1_TITLE_RU}}", s1_title["ru"])
+    tpl = tpl.replace("{{SEC1_TITLE_EN}}", s1_title["en"])
+    sec1_html = var_spec.get("sec1_html") or """    <div class="box-grid">
       <div class="box">
         <h4 data-ru="Теоретический базис" data-en="Theoretical Basis">Nazariy Asos</h4>
         <p data-ru="Опишите принцип работы ключевого компонента и его влияние на надежность." data-en="Describe the core component mechanism and its system impact.">Asosiy komponentning ishlash printsipi va uning tizimga ta'sirini yozing:</p>
@@ -496,10 +564,16 @@ def build_varaqa_html(spec):
     tpl = tpl.replace("{{SEC1_CONTENT}}", sec1_html)
 
     # Section 2
-    tpl = tpl.replace("{{SEC2_TITLE_UZ}}", "Kod Tahlili va Xatolarni Qidirish")
-    tpl = tpl.replace("{{SEC2_TITLE_RU}}", "Анализ Кода и Поиск Ошибок")
-    tpl = tpl.replace("{{SEC2_TITLE_EN}}", "Code Analysis and Bug Finding")
-    sec2_html = """    <div class="code-snippet">// ⚠️ Xatoni toping va to'g'rilang:
+    s2_title = ensure_i18n_dict(
+        var_spec.get("sec2_title"),
+        default_uz="Kod Tahlili va Xatolarni Qidirish",
+        default_ru="Анализ Кода и Поиск Ошибок",
+        default_en="Code Analysis and Bug Finding"
+    )
+    tpl = tpl.replace("{{SEC2_TITLE_UZ}}", s2_title["uz"])
+    tpl = tpl.replace("{{SEC2_TITLE_RU}}", s2_title["ru"])
+    tpl = tpl.replace("{{SEC2_TITLE_EN}}", s2_title["en"])
+    sec2_html = var_spec.get("sec2_html") or """    <div class="code-snippet">// ⚠️ Xatoni toping va to'g'rilang:
 function processData(input) {
   return input.trim().toLowerCase(); // input null bo'lsa nima bo'ladi?
 }</div>
@@ -507,10 +581,16 @@ function processData(input) {
     tpl = tpl.replace("{{SEC2_CONTENT}}", sec2_html)
 
     # Section 3
-    tpl = tpl.replace("{{SEC3_TITLE_UZ}}", "Amaliy Laboratoriya Topshirig'i")
-    tpl = tpl.replace("{{SEC3_TITLE_RU}}", "Практическое Лабораторное Задание")
-    tpl = tpl.replace("{{SEC3_TITLE_EN}}", "Hands-on Lab Assignment")
-    sec3_html = """    <div class="box">
+    s3_title = ensure_i18n_dict(
+        var_spec.get("sec3_title"),
+        default_uz="Amaliy Laboratoriya Topshirig'i",
+        default_ru="Практическое Лабораторное Задание",
+        default_en="Hands-on Lab Assignment"
+    )
+    tpl = tpl.replace("{{SEC3_TITLE_UZ}}", s3_title["uz"])
+    tpl = tpl.replace("{{SEC3_TITLE_RU}}", s3_title["ru"])
+    tpl = tpl.replace("{{SEC3_TITLE_EN}}", s3_title["en"])
+    sec3_html = var_spec.get("sec3_html") or """    <div class="box">
       <p data-ru="Разработайте и протестируйте функциональный модуль. Запишите контрольный результат выполнения:" data-en="Develop and verify the target module. Record execution output:">Berilgan modulni dasturlang va testdan o'tkazing. Olingan natijani qayd eting:</p>
       <div class="write-line"></div>
       <div class="write-line"></div>
@@ -558,12 +638,40 @@ function processData(input) {
     </div>"""
     tpl = tpl.replace("{{SEC4_CONTENT}}", sec4_html)
 
+    # Ensure UZ round-trip works in varaqa.html setLang()
+    old_setlang_v = """  document.querySelectorAll('[data-' + lang + ']').forEach(function(el){
+    var val = el.getAttribute('data-' + lang);
+    if(val){
+      if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'){
+        el.placeholder = val;
+      } else {
+        el.innerHTML = val;
+      }
+    }
+  });"""
+    new_setlang_v = """  document.querySelectorAll('[data-ru], [data-en]').forEach(function(el){
+    if(!el.hasAttribute('data-uz-orig')){
+      el.setAttribute('data-uz-orig', (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') ? (el.placeholder || '') : el.innerHTML);
+    }
+    var val = (lang === 'uz') ? el.getAttribute('data-uz-orig') : (el.getAttribute('data-' + lang) || el.getAttribute('data-uz-orig'));
+    if(val !== null){
+      if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'){
+        el.placeholder = val;
+      } else {
+        el.innerHTML = val;
+      }
+    }
+  });"""
+    tpl = tpl.replace(old_setlang_v, new_setlang_v)
+
     return tpl
 
 def build_vazifa_html(spec):
     template_path = os.path.join(REPO_ROOT, "assets", "TEMPLATE_VAZIFA.html")
     with open(template_path, "r", encoding="utf-8") as f:
         tpl = f.read()
+
+    tpl = tpl.replace('href="/assets/favicon.svg"', 'href="../../../../assets/favicon.svg"')
 
     cohort = spec["cohort"]
     cinfo = COHORT_DATA.get(cohort, COHORT_DATA["10-11-sinf"])
@@ -616,14 +724,46 @@ def build_vazifa_html(spec):
     tpl = tpl.replace("{{RUBRIC_T3_RU}}", t3["ru"])
     tpl = tpl.replace("{{RUBRIC_T3_EN}}", t3["en"])
 
-    tasks_html = f"""    <!-- TASK 1 -->
+    vaz_spec = spec.get("vazifa", {})
+    custom_tasks = vaz_spec.get("tasks")
+    if custom_tasks:
+        rendered_tasks = []
+        for idx, ct in enumerate(custom_tasks, start=1):
+            badge = ensure_i18n_dict(ct.get("badge"), default_uz=f"{idx}-Topshiriq", default_ru=f"Задание {idx}", default_en=f"Task {idx}")
+            score_lbl = ensure_i18n_dict(ct.get("score"), default_uz="4 BALL", default_ru="4 балла", default_en="4 points")
+            ct_title = ensure_i18n_dict(ct.get("title"), default_uz=f"Topshiriq {idx}", default_ru=f"Задание {idx}", default_en=f"Task {idx}")
+            ct_desc = ensure_i18n_dict(ct.get("desc"), default_uz="", default_ru="", default_en="")
+            ph = ensure_i18n_dict(ct.get("placeholder"), default_uz="Javobingizni shu yerga yozing...", default_ru="Напишите ваш ответ здесь...", default_en="Write your answer here...")
+            code_blk = f'<div class="code-box">{html.escape(ct["starter_code"])}</div>' if ct.get("starter_code") else ""
+            sol_body = ct.get("solution_html") or '<p data-ru="Эталонное решение." data-en="Reference solution.">Oltin yechim.</p>'
+            rendered_tasks.append(f"""    <!-- TASK {idx} -->
+    <div class="task-card">
+      <div class="task-head">
+        <span class="task-badge" data-ru="{attr_esc(badge['ru'])}" data-en="{attr_esc(badge['en'])}">{html.escape(badge['uz'])}</span>
+        <span class="task-score" data-ru="{attr_esc(score_lbl['ru'])}" data-en="{attr_esc(score_lbl['en'])}">{html.escape(score_lbl['uz'])}</span>
+      </div>
+      <h3 data-ru="{attr_esc(ct_title['ru'])}" data-en="{attr_esc(ct_title['en'])}">{html.escape(ct_title['uz'])}</h3>
+      <p data-ru="{attr_esc(ct_desc['ru'])}" data-en="{attr_esc(ct_desc['en'])}">{html.escape(ct_desc['uz'])}</p>
+      {code_blk}
+      <textarea class="answer-area" placeholder="{attr_esc(ph['uz'])}" data-placeholder-ru="{attr_esc(ph['ru'])}" data-placeholder-en="{attr_esc(ph['en'])}"></textarea>
+      <div class="btn-group">
+        <button type="button" class="btn btn-outline" onclick="toggleSolution('sol{idx}')" data-ru="Показать решение" data-en="Reveal Solution">Yechimni ko'rish / Fix</button>
+      </div>
+      <div class="solution-box" id="sol{idx}" hidden>
+        <h4 data-ru="Эталонное решение" data-en="Reference Solution">Oltin Yechim:</h4>
+        {sol_body}
+      </div>
+    </div>""")
+        tasks_html = "\n\n".join(rendered_tasks)
+    else:
+        tasks_html = f"""    <!-- TASK 1 -->
     <div class="task-card">
       <div class="task-head">
         <span class="task-badge" data-ru="Задание 1 · База" data-en="Task 1 · Base">1-Topshiriq · Baza</span>
         <span class="task-score" data-ru="4 балла" data-en="4 points">4 BALL</span>
       </div>
       <h3 data-ru="Фундаментальный Концепт" data-en="Core Concept">Asosiy Konsept va Nazariya</h3>
-      <p data-ru="{t1['ru']}" data-en="{t1['en']}">{t1['uz']}</p>
+      <p data-ru="{attr_esc(t1['ru'])}" data-en="{attr_esc(t1['en'])}">{html.escape(t1['uz'])}</p>
       <textarea class="answer-area" placeholder="Javobingizni shu yerga yozing..." data-placeholder-ru="Напишите ваш ответ здесь..." data-placeholder-en="Write your answer here..."></textarea>
       <div class="btn-group">
         <button type="button" class="btn btn-outline" onclick="toggleSolution('sol1')" data-ru="Показать решение" data-en="Reveal Solution">Yechimni ko'rish / Fix</button>
@@ -641,7 +781,7 @@ def build_vazifa_html(spec):
         <span class="task-score" data-ru="4 балла" data-en="4 points">4 BALL</span>
       </div>
       <h3 data-ru="Практическая Реализация Кода" data-en="Hands-on Implementation">Amaliy Kod Yozish</h3>
-      <p data-ru="{t2['ru']}" data-en="{t2['en']}">{t2['uz']}</p>
+      <p data-ru="{attr_esc(t2['ru'])}" data-en="{attr_esc(t2['en'])}">{html.escape(t2['uz'])}</p>
       <div class="code-box">// Ushbu kodni to'ldiring:
 function executeSolution() {{
   // Sizning kodingiz
@@ -669,7 +809,7 @@ function executeSolution() {{
         <span class="task-score" data-ru="2 балла" data-en="2 points">2 BALL</span>
       </div>
       <h3 data-ru="Кибер-Защита и Edge Cases" data-en="Cyber Defense & Edge Cases">Kiber-Himoya va Murakkab Sinov</h3>
-      <p data-ru="{t3['ru']}" data-en="{t3['en']}">{t3['uz']}</p>
+      <p data-ru="{attr_esc(t3['ru'])}" data-en="{attr_esc(t3['en'])}">{html.escape(t3['uz'])}</p>
       <textarea class="answer-area" placeholder="Xavfsizlik yechimini yozing..." data-placeholder-ru="Напишите решение по безопасности..." data-placeholder-en="Write your security solution..."></textarea>
       <div class="btn-group">
         <button type="button" class="btn btn-outline" onclick="toggleSolution('sol3')" data-ru="Показать решение" data-en="Reveal Solution">Yechimni ko'rish / Fix</button>
@@ -681,6 +821,36 @@ function executeSolution() {{
     </div>"""
 
     tpl = tpl.replace("{{TASKS_HTML}}", tasks_html)
+
+    # Ensure UZ round-trip and data-placeholder-ru/en support in vazifa.html
+    old_setlang_z = """  document.querySelectorAll('[data-' + lang + ']').forEach(function(el){
+    var val = el.getAttribute('data-' + lang);
+    if(val){
+      if(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA'){
+        el.placeholder = val;
+      } else {
+        el.innerHTML = val;
+      }
+    }
+  });"""
+    new_setlang_z = """  document.querySelectorAll('[data-ru], [data-en]').forEach(function(el){
+    if(!el.hasAttribute('data-uz-orig')){
+      el.setAttribute('data-uz-orig', el.innerHTML);
+    }
+    var val = (lang === 'uz') ? el.getAttribute('data-uz-orig') : (el.getAttribute('data-' + lang) || el.getAttribute('data-uz-orig'));
+    if(val !== null){
+      el.innerHTML = val;
+    }
+  });
+  document.querySelectorAll('[data-placeholder-ru], [data-placeholder-en]').forEach(function(el){
+    if(!el.hasAttribute('data-placeholder-uz-orig')){
+      el.setAttribute('data-placeholder-uz-orig', el.placeholder || '');
+    }
+    var pVal = (lang === 'uz') ? el.getAttribute('data-placeholder-uz-orig') : (el.getAttribute('data-placeholder-' + lang) || el.getAttribute('data-placeholder-uz-orig'));
+    if(pVal !== null) el.placeholder = pVal;
+  });"""
+    tpl = tpl.replace(old_setlang_z, new_setlang_z)
+
     return tpl
 
 def build_teacher_reading_md(spec):

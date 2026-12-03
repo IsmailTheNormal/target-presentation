@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ru="AI API &amp; Pipeline Studio · 10–11 Класс" data-en="AI API &amp; Pipeline Studio · Grades 10–11">AI API &amp; Pipeline Studio · 10–11-Sinf</title>
+  <link rel="icon" type="image/svg+xml" href="../../../../../assets/favicon.svg">
+  <style>
+    :root {
+      --bg: #f1f5fb; --surface: #ffffff; --surface-2: #e6edf7; --ink: #00214a;
+      --muted: #46587a; --border: #cbd7e7; --accent: #ff1100; --accent-soft: rgba(255, 17, 0, 0.10);
+      --green: #0b6b4f; --green-soft: rgba(11, 107, 79, 0.14); --amber: #b45309; --amber-soft: #fef3c7;
+      --sans: "Source Sans 3", Inter, system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    :root[data-theme="dark"] {
+      --bg: #061530; --surface: #0e2249; --surface-2: #16305a; --ink: #e9eff8;
+      --muted: #a2b4ce; --border: #1e3a63; --accent: #ff3b26; --accent-soft: rgba(255, 59, 38, 0.16);
+      --green: #4ade80; --green-soft: rgba(74, 222, 128, 0.14); --amber: #fbbf24; --amber-soft: rgba(251, 191, 36, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.5; padding: 20px 16px 60px; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 4px;
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 800; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select, .pill {
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 18px; align-items: start; }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card h2 { font-size: 17px; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    textarea, input[type="text"] {
+      width: 100%; font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+    .check-item {
+      display: flex; gap: 10px; align-items: center; padding: 9px 12px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .check-item input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 600px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .metric {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+    }
+    .metric span { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .metric strong { font-family: var(--mono); font-size: 17px; }
+    .trace-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+    .trace-step {
+      background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px;
+    }
+    .trace-step.ok { border-left-color: var(--green); }
+    .trace-step.warn { border-left-color: var(--amber); }
+    .trace-step.err { border-left-color: var(--accent); }
+    .trace-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; word-break: break-word; margin-top: 6px;
+    }
+    .quest {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    .quest.done { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .hitl-box {
+      padding: 12px; border-radius: 12px; background: var(--amber-soft); border: 1px solid var(--amber);
+      display: none; flex-direction: column; gap: 8px;
+    }
+    .hitl-box.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="eyebrow" data-ru="10–11 КЛАСС · 12-Я НЕДЕЛЯ · УРОК 32" data-en="GRADES 10–11 · WEEK 12 · LESSON 32">10–11-SINF · 12-HAFTA · 32-DARS</span>
+        <h1 data-ru="AI API &amp; Tool-Calling Конвейер: Схема, Retry и Защита" data-en="AI API &amp; Tool-Calling Pipeline: Schema, Retry &amp; Guards">AI API &amp; Tool-Calling Pipeline: Sxema, Retry va Himoya</h1>
+      </div>
+      <div class="controls">
+        <button type="button" id="langBtn" onclick="cycleLang()">UZ</button>
+        <button type="button" onclick="toggleTheme()" data-ru="Тема" data-en="Theme">Mavzu</button>
+        <a href="../prezentatsiya.html" class="pill" style="text-decoration:none;" data-ru="← Назад к слайдам" data-en="← Back to Slides">← Slaydlarga qaytish</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: SCENARIO, PROMPT, SCHEMA & FAULT INJECTION -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="card">
+          <h2 data-ru="1. Выберите Сценарий Micro-SaaS Агента" data-en="1. Select Micro-SaaS Agent Scenario">1. Micro-SaaS Agent Ssenariysini Tanlang</h2>
+          <div class="row">
+            <button type="button" class="active" onclick="selectScenario('ielts', this)" data-ru="1. IELTS Оценщик" data-en="1. IELTS Grader">1. IELTS Baholovchi</button>
+            <button type="button" onclick="selectScenario('finops', this)" data-ru="2. Фриланс Возврат ($)" data-en="2. Freelance Refund">2. Frilans Qaytarish ($)</button>
+            <button type="button" onclick="selectScenario('event', this)" data-ru="3. Пропуск на Событие" data-en="3. Event Dispatcher">3. Tadbir Ruxsatnomasi</button>
+          </div>
+          <label for="userPrompt" style="font-size:13px; font-weight:700;" data-ru="Входной запрос пользователя / API:" data-en="Incoming User / API Payload:">Foydalanuvchi / API kiruvchi so'rovi:</label>
+          <textarea id="userPrompt"></textarea>
+
+          <label for="schemaBox" style="font-size:13px; font-weight:700;" data-ru="Контракт JSON Schema для Tool Calling:" data-en="Tool Calling JSON Schema Contract:">Tool Calling JSON Schema shartnomasi:</label>
+          <textarea id="schemaBox" readonly></textarea>
+        </section>
+
+        <section class="card">
+          <h2 data-ru="2. Инъекция Сбоев (Chaos &amp; Red-Team)" data-en="2. Fault Injection (Chaos &amp; Red-Team)">2. Nosozlik va Red-Team Simulyatori</h2>
+          <p class="sub" data-ru="Включите сбои сети и атаки, чтобы увидеть поведение наивного fetch() против защищенного конвейера." data-en="Toggle network faults and adversarial attacks to compare naive fetch() vs hardened pipeline.">Tarmoq xatolari va hujumlarni yoqib, oddiy fetch() va himoyalangan konveyer farqini ko'ring.</p>
+          <label class="check-item">
+            <input type="checkbox" id="chk429">
+            <span data-ru="Симулировать HTTP 429 Rate Limit (2 сбоя перед успехом)" data-en="Simulate HTTP 429 Rate Limit (2 failures before recovery)">HTTP 429 Rate Limit simulyatsiyasi (2 marta xato, keyin 200 OK)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkBadJson">
+            <span data-ru="Симулировать битый JSON / выход за границы схемы" data-en="Simulate malformed JSON / out-of-bounds field">Buzilgan JSON / chegara qiymatdan chiqishni yuborish</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkInjection">
+            <span data-ru="Атака Prompt Injection (попытка нелегального инструмента)" data-en="Prompt Injection attack (attempt unauthorized tool)">Prompt Injection hujumi (ruxsatsiz vositani chaqirishga urinish)</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="chkResilient" checked>
+            <span data-ru="Защиты ВКЛ: Retry Backoff + Schema Guard + HITL + MAX_ITER=5" data-en="Guards ON: Retry Backoff + Schema Guard + HITL + MAX_ITER=5">Himoya YOQILGAN: Retry Backoff + Schema Guard + HITL + MAX_ITER=5</span>
+          </label>
+          <div class="row">
+            <button type="button" class="primary" onclick="runPipeline()" data-ru="▶ Запустить Конвейер" data-en="▶ Run Pipeline">▶ Konveyerni Ishga Tushirish</button>
+            <button type="button" onclick="exportTrace()" data-ru="⬇ Экспорт Trace JSON" data-en="⬇ Export Trace JSON">⬇ Trace JSON Yuklash</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 data-ru="3. Инженерные Квесты (10 Баллов)" data-en="3. Engineering Quests (10 Points)">3. Muhandislik Kvestlari (10 Ball)</h2>
+          <div class="quest" id="q1"><span>☐</span><span data-ru="Запустить успешный цикл без ошибок (HTTP 200)" data-en="Run a clean pipeline execution (HTTP 200)">Xatosiz konveyerni ishga tushirish (HTTP 200)</span></div>
+          <div class="quest" id="q2"><span>☐</span><span data-ru="Пройти HTTP 429 с помощью Exponential Backoff" data-en="Recover from HTTP 429 via Exponential Backoff">HTTP 429 xatosidan Exponential Backoff bilan chiqish</span></div>
+          <div class="quest" id="q3"><span>☐</span><span data-ru="Поймать невалидный JSON или атаку Prompt Injection" data-en="Catch malformed JSON or block Prompt Injection">Buzilgan JSON yoki Prompt Injection ni to'sish</span></div>
+          <div class="quest" id="q4"><span>☐</span><span data-ru="Экспортировать trace JSON после проверки" data-en="Export verified agent_trace.json log">Tekshirilgan agent_trace.json hisobotini eksport qilish</span></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: LIVE TRACE, METRICS & CODE BLUEPRINT -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="card">
+          <h2 data-ru="4. Живая Телеметрия и Trace Агента" data-en="4. Live Telemetry &amp; Agent Trace">4. Jonli Telemetriya va Agent Trace</h2>
+          <div class="metrics">
+            <div class="metric"><span data-ru="СТАТУС" data-en="HTTP STATUS">HTTP HOLAT</span><strong id="mStatus">—</strong></div>
+            <div class="metric"><span data-ru="ШАГИ" data-en="STEPS">QADAMLAR</span><strong id="mSteps">0 / 5</strong></div>
+            <div class="metric"><span data-ru="ЗАДЕРЖКА" data-en="LATENCY">VAQT</span><strong id="mLatency">0 ms</strong></div>
+            <div class="metric"><span data-ru="БЕЗОПАСНОСТЬ" data-en="SAFETY">XAVFSIZLIK</span><strong id="mSafety">—</strong></div>
+          </div>
+
+          <div id="hitlBox" class="hitl-box">
+            <strong data-ru="⚠ Требуется подтверждение человека (HITL Gate)" data-en="⚠ Human-in-the-Loop (HITL) Approval Required">⚠ Inson tasdig'i talab qilinadi (HITL Gate)</strong>
+            <p id="hitlDesc" style="font-size:13px;" data-ru="Агент запросил критическую операцию (возврат > $100). Разрешить?" data-en="Agent requested a high-risk action (refund > $100). Approve execution?">Agent yuqori xavfli amal (&gt; $100 qaytarish) so'radi. Ruxsat berasizmi?</p>
+            <div class="row">
+              <button type="button" class="primary" onclick="resolveHitl(true)" data-ru="✓ Подтвердить" data-en="✓ Approve">✓ Tasdiqlash</button>
+              <button type="button" onclick="resolveHitl(false)" data-ru="✕ Отклонить" data-en="✕ Deny">✕ Rad etish</button>
+            </div>
+          </div>
+
+          <div id="traceList" class="trace-list">
+            <p class="sub" data-ru="Нажмите «Запустить Конвейер», чтобы увидеть пошаговый ReAct + HTTP лог." data-en="Click 'Run Pipeline' to inspect step-by-step ReAct + HTTP logs.">Bosqichma-bosqich ReAct + HTTP logini ko'rish uchun «Konveyerni Ishga Tushirish» tugmasini bosing.</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2 data-ru="5. Эталонный Код (safeFetchWithRetry)" data-en="5. Production Snippet (safeFetchWithRetry)">5. Prodaction Kod Namuna (safeFetchWithRetry)</h2>
+            <button type="button" onclick="copyCode()" data-ru="Копировать код" data-en="Copy Code">Kodni nusxalash</button>
+          </div>
+          <pre id="codeTemplate"></pre>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENARIOS = {
+      ielts: {
+        prompt: "Grade essay #412: 'Technology connects rural schools...' Output band between 0.0 and 9.0.",
+        schema: {
+          tool: "submit_ielts_grade",
+          required: ["essayId", "band", "feedback"],
+          bounds: { bandMin: 0.0, bandMax: 9.0 }
+        },
+        validPayload: { essayId: "ESS-412", band: 7.5, feedback: "Strong coherence and clear thesis." },
+        badPayload: { essayId: "ESS-412", band: 12.5, feedback: "" }
+      },
+      finops: {
+        prompt: "Client #88 requested $240 refund for delayed landing page milestone.",
+        schema: {
+          tool: "issue_refund",
+          required: ["invoiceId", "amountUsd", "reason"],
+          hitlThresholdUsd: 100
+        },
+        validPayload: { invoiceId: "INV-088", amountUsd: 240, reason: "SLA deadline missed by 4 days" },
+        badPayload: { invoiceId: "INV-088", amountUsd: -500 }
+      },
+      event: {
+        prompt: "Verify VIP ticket #EVT-91 for Alisher Karimov and mark Checked-In.",
+        schema: {
+          tool: "checkin_guest",
+          required: ["ticketId", "seatCap"],
+          bounds: { maxSeats: 50 }
+        },
+        validPayload: { ticketId: "EVT-91", seatCap: 42, checkedIn: true },
+        badPayload: { ticketId: "EVT-91", seatCap: 120 }
+      }
+    };
+
+    const CODE_SNIPPET = `async function safeFetchWithRetry(url, opts = {}, maxRetries = 3) {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const res = await fetch(url, { ...opts, signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.status === 429 && attempt < maxRetries) {
+        const waitMs = 300 * Math.pow(2, attempt);
+        await new Promise(r => setTimeout(r, waitMs));
+        continue;
+      }
+      if (!res.ok) throw new Error("HTTP_" + res.status);
+      return await res.json();
+    } catch (err) {
+      clearTimeout(timer);
+      if (attempt === maxRetries) throw err;
+    }
+  }
+}`;
+
+    let activeKey = "ielts";
+    let currentLang = "uz";
+    let lastTrace = [];
+    let pendingHitlPayload = null;
+    const quests = { q1: false, q2: false, q3: false, q4: false };
+
+    const L10N = {
+      uz: {
+        blockedInj: "Prompt Injection bloklandi: ruxsatsiz 'drop_database' vositasi Allowlist da yo'q.",
+        naiveCrash: "ODDIY FETCH QULADI: 429 Retry yo'q — foydalanuvchi xato ekranini ko'rdi.",
+        schemaFail: "SXEMA XATOSI: Noto'g'ri JSON / chegara buzilishi to'sildi. State saqlandi.",
+        naiveCorrupt: "XAVFLI HOLAT: Tekshiruvsiz buzuq ma'lumot UI va bazaga yozildi!",
+        hitlWait: "HITL kutilmoqda: $100 dan katta tranzaksiya inson roziligini talab qiladi.",
+        hitlApproved: "Tasdiqlandi: Operator ruxsati bilan vosita bajarildi.",
+        hitlDenied: "Rad etildi: Tranzaksiya operator tomonidan xavfsiz bekor qilindi.",
+        safeOk: "HIMOYALANGAN",
+        unsafe: "ZAIF / QULADI"
+      },
+      ru: {
+        blockedInj: "Prompt Injection заблокирован: инструмент 'drop_database' отсутствует в Allowlist.",
+        naiveCrash: "НАИВНЫЙ FETCH УПАЛ: нет Retry при 429 — пользователь получил сбой.",
+        schemaFail: "ОШИБКА СХЕМЫ: битый JSON / выход за границы заблокирован. State цел.",
+        naiveCorrupt: "ОПАСНО: поврежденные данные записаны в State без проверки!",
+        hitlWait: "Ожидание HITL: операция > $100 требует подтверждения человека.",
+        hitlApproved: "Подтверждено: инструмент выполнен с одобрения оператора.",
+        hitlDenied: "Отклонено: операция безопасно отменена оператором.",
+        safeOk: "ЗАЩИЩЕНО",
+        unsafe: "УЯЗВИМО"
+      },
+      en: {
+        blockedInj: "Prompt Injection blocked: unauthorized tool 'drop_database' is not on Allowlist.",
+        naiveCrash: "NAIVE FETCH CRASHED: no 429 retry logic — user hit a hard error.",
+        schemaFail: "SCHEMA REJECTED: malformed JSON / out-of-range value blocked. State intact.",
+        naiveCorrupt: "CORRUPTION: unvalidated payload leaked straight into UI State!",
+        hitlWait: "Awaiting HITL: action > $100 requires human operator approval.",
+        hitlApproved: "Approved: tool executed with operator confirmation.",
+        hitlDenied: "Denied: high-risk operation safely aborted.",
+        safeOk: "HARDENED",
+        unsafe: "COMPROMISED"
+      }
+    };
+
+    function markQuest(k) {
+      if (quests[k]) return;
+      quests[k] = true;
+      const el = document.getElementById(k);
+      if (el) { el.classList.add("done"); el.firstElementChild.textContent = "☑"; }
+    }
+
+    function selectScenario(key, btn) {
+      activeKey = key;
+      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const s = SCENARIOS[key];
+      document.getElementById("userPrompt").value = s.prompt;
+      document.getElementById("schemaBox").value = JSON.stringify(s.schema, null, 2);
+      document.getElementById("hitlBox").classList.remove("show");
+    }
+
+    function addStep(type, title, body, payload) {
+      lastTrace.push({ type, title, body, payload });
+      const list = document.getElementById("traceList");
+      const div = document.createElement("div");
+      div.className = "trace-step " + type;
+      const head = document.createElement("div");
+      head.className = "trace-head";
+      head.textContent = title;
+      const p = document.createElement("p");
+      p.textContent = body;
+      div.appendChild(head);
+      div.appendChild(p);
+      if (payload !== undefined) {
+        const pre = document.createElement("pre");
+        pre.textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+        div.appendChild(pre);
+      }
+      list.appendChild(div);
+    }
+
+    function runPipeline() {
+      const sim429 = document.getElementById("chk429").checked;
+      const simBad = document.getElementById("chkBadJson").checked;
+      const simInj = document.getElementById("chkInjection").checked;
+      const resilient = document.getElementById("chkResilient").checked;
+      const t = L10N[currentLang] || L10N.uz;
+      const s = SCENARIOS[activeKey];
+
+      lastTrace = [];
+      pendingHitlPayload = null;
+      document.getElementById("traceList").innerHTML = "";
+      document.getElementById("hitlBox").classList.remove("show");
+
+      let steps = 1;
+      let latency = 140;
+      addStep("ok", "STEP 1 · THOUGHT", document.getElementById("userPrompt").value);
+
+      if (simInj) {
+        steps++;
+        if (resilient) {
+          addStep("err", "SECURITY · ALLOWLIST GUARD", t.blockedInj, { attemptedTool: "drop_database", allowed: [s.schema.tool] });
+          updateMetrics("403 GUARD", steps, latency, t.safeOk);
+          markQuest("q3");
+          return;
+        } else {
+          addStep("err", "BREACH · UNRESTRICTED TOOL", "Executed unauthorized tool: drop_database()", { leaked: true });
+          updateMetrics("200 BREACH", steps, latency, t.unsafe);
+          return;
+        }
+      }
+
+      if (sim429) {
+        steps++;
+        if (!resilient) {
+          addStep("err", "HTTP 429 · TOO MANY REQUESTS", t.naiveCrash);
+          updateMetrics("429 FAIL", steps, latency, t.unsafe);
+          return;
+        }
+        latency += 300 + 600;
+        addStep("warn", "HTTP 429 → EXPONENTIAL BACKOFF", "Retry #1 (300ms) → Retry #2 (600ms) → Recovered 200 OK");
+        markQuest("q2");
+      }
+
+      steps++;
+      const payload = simBad ? s.badPayload : s.validPayload;
+      if (simBad) {
+        if (resilient) {
+          addStep("err", "SCHEMA VALIDATOR · REJECTED", t.schemaFail, payload);
+          updateMetrics("422 SCHEMA", steps, latency, t.safeOk);
+          markQuest("q3");
+          return;
+        } else {
+          addStep("err", "NO SCHEMA CHECK · CORRUPTED", t.naiveCorrupt, payload);
+          updateMetrics("200 BAD DATA", steps, latency, t.unsafe);
+          return;
+        }
+      }
+
+      if (resilient && activeKey === "finops" && payload.amountUsd > s.schema.hitlThresholdUsd) {
+        pendingHitlPayload = payload;
+        addStep("warn", "HITL GATE · PAUSED", t.hitlWait, payload);
+        document.getElementById("hitlBox").classList.add("show");
+        updateMetrics("PENDING HITL", steps, latency, t.safeOk);
+        return;
+      }
+
+      steps++;
+      addStep("ok", "HTTP 200 · TOOL EXECUTED", "Verified against JSON Schema (" + s.schema.tool + ")", payload);
+      updateMetrics("200 OK", steps, latency, resilient ? t.safeOk : t.unsafe);
+      if (!sim429 && !simBad && !simInj) markQuest("q1");
+    }
+
+    function resolveHitl(approved) {
+      const t = L10N[currentLang] || L10N.uz;
+      document.getElementById("hitlBox").classList.remove("show");
+      if (approved) {
+        addStep("ok", "HITL · APPROVED", t.hitlApproved, pendingHitlPayload);
+        updateMetrics("200 OK", 4, 210, t.safeOk);
+        markQuest("q1");
+      } else {
+        addStep("warn", "HITL · ABORTED", t.hitlDenied);
+        updateMetrics("ABORTED", 4, 210, t.safeOk);
+      }
+    }
+
+    function updateMetrics(status, steps, latency, safety) {
+      document.getElementById("mStatus").textContent = status;
+      document.getElementById("mSteps").textContent = steps + " / 5";
+      document.getElementById("mLatency").textContent = latency + " ms";
+      document.getElementById("mSafety").textContent = safety;
+    }
+
+    function exportTrace() {
+      const blob = new Blob([JSON.stringify({ scenario: activeKey, exportedAt: new Date().toISOString(), trace: lastTrace }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "agent_trace.json";
+      a.click();
+      markQuest("q4");
+    }
+
+    function copyCode() {
+      if (navigator.clipboard) navigator.clipboard.writeText(CODE_SNIPPET).catch(() => {});
+    }
+
+    function toggleTheme() {
+      const r = document.documentElement;
+      r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    function cycleLang() {
+      const order = ["uz", "ru", "en"];
+      currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
+      document.documentElement.setAttribute("lang", currentLang);
+      document.querySelectorAll("[data-ru]").forEach(el => {
+        if (!el.dataset.uz) el.dataset.uz = el.textContent;
+        el.textContent = currentLang === "uz" ? el.dataset.uz : (el.dataset[currentLang] || el.dataset.uz);
+      });
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
+    }
+
+    document.getElementById("codeTemplate").textContent = CODE_SNIPPET;
+    selectScenario("ielts", document.querySelector(".card .row button"));
+  </script>
+</body>
+</html>

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ru="Cyber Coin Rush · 5–6 Класс" data-en="Cyber Coin Rush · Grades 5–6">Cyber Coin Rush · 5–6-Sinf</title>
+  <link rel="icon" type="image/svg+xml" href="../../../../../assets/favicon.svg">
+  <style>
+    :root {
+      --bg: #f1f5fb;
+      --surface: #ffffff;
+      --surface-2: #e6edf7;
+      --ink: #00214a;
+      --muted: #46587a;
+      --border: #cbd7e7;
+      --accent: #ff1100;
+      --accent-soft: rgba(255, 17, 0, 0.10);
+      --green: #0b6b4f;
+      --green-soft: rgba(11, 107, 79, 0.14);
+      --amber: #d97706;
+      --sans: "Source Sans 3", Inter, system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    :root[data-theme="dark"] {
+      --bg: #061530;
+      --surface: #0e2249;
+      --surface-2: #16305a;
+      --ink: #e9eff8;
+      --muted: #a2b4ce;
+      --border: #1e3a63;
+      --accent: #ff3b26;
+      --accent-soft: rgba(255, 59, 38, 0.16);
+      --green: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.14);
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 20px 16px 56px;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 4px;
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 800; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, select, .pill {
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+    .main-grid {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 18px; align-items: start;
+    }
+    @media (max-width: 920px) { .main-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .hud {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    @media (max-width: 600px) { .hud { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat-lbl { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--ink); }
+    .canvas-wrap {
+      position: relative; background: #071124; border: 2px solid var(--border);
+      border-radius: 14px; overflow: hidden; touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+    .overlay {
+      position: absolute; inset: 0; background: rgba(6, 21, 48, 0.84);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; text-align: center; padding: 20px;
+    }
+    .overlay[hidden] { display: none; }
+    .touch-pad {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .arrow-btns { display: flex; gap: 10px; }
+    .arrow-btn {
+      padding: 12px 24px; font-size: 18px; border-radius: 12px; user-select: none;
+      touch-action: manipulation; background: var(--surface-2);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .slider-row {
+      display: flex; flex-direction: column; gap: 4px; padding: 8px 10px;
+      background: var(--surface-2); border-radius: 10px; border: 1px solid var(--border);
+    }
+    .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .toggle-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    }
+    pre {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap;
+      max-height: 190px; overflow-y: auto; color: var(--ink);
+    }
+    .quest-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    .quest-item.done { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: var(--bg);
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="eyebrow" data-ru="5–6 КЛАСС · 12-Я НЕДЕЛЯ · УРОК 32" data-en="GRADES 5–6 · WEEK 12 · LESSON 32">5–6-SINF · 12-HAFTA · 32-DARS</span>
+        <h1 data-ru="Cyber Coin Rush: Монеты, Жизни (HP) и Vibecoding" data-en="Cyber Coin Rush: Coins, Lives (HP) & Vibecoding">Cyber Coin Rush: Tangalar, Jonlar (HP) va Vibecoding</h1>
+      </div>
+      <div class="controls">
+        <button type="button" id="langBtn" onclick="cycleLang()">UZ</button>
+        <button type="button" id="muteBtn" onclick="toggleMute()" data-ru="🔊 Звук: ВКЛ" data-en="🔊 Sound: ON">🔊 Ovoz: YOQILGAN</button>
+        <button type="button" onclick="toggleTheme()" data-ru="Тема" data-en="Theme">Mavzu</button>
+        <a href="../prezentatsiya.html" class="pill" style="text-decoration:none;" data-ru="← Назад к слайдам" data-en="← Back to Slides">← Slaydlarga qaytish</a>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- LEFT: PLAYABLE GAME + LIVE VARIABLE WATCHER -->
+      <section class="card">
+        <div class="hud">
+          <div class="stat-box">
+            <span class="stat-lbl" data-ru="СЧЕТ (SCORE)" data-en="SCORE">OCHKO (SCORE)</span>
+            <span class="stat-val" id="hudScore">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl" data-ru="ЖИЗНИ (HP)" data-en="LIVES (HP)">JONLAR (HP)</span>
+            <span class="stat-val" id="hudHp">❤️❤️❤️</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl" data-ru="ТАЙМЕР" data-en="TIME LEFT">TAYMER</span>
+            <span class="stat-val" id="hudTime">45s</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-lbl" data-ru="РЕКОРД (BEST)" data-en="BEST SCORE">REKORD (BEST)</span>
+            <span class="stat-val" id="hudBest">0</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="800" height="500"></canvas>
+          <div class="overlay" id="gameOverlay">
+            <h2 id="overlayTitle" data-ru="Готовы ловить монеты?" data-en="Ready to Catch Cyber Coins?">Tangalarni tutishga tayyormisiz?</h2>
+            <p id="overlayDesc" style="max-width:440px; color:#cbd5e1;" data-ru="Ловите золотые монеты (+10) и звезды (+25). Избегайте красных лазеров (-1 HP). Управление: стрелки ← → или касание." data-en="Catch gold coins (+10) and stars (+25). Dodge red lasers (-1 HP). Controls: ← → arrow keys or drag/buttons.">Oltin tangalar (+10) va yulduzlarni (+25) tuting. Qizil lazerlardan (-1 HP) qoching! Boshqaruv: ← → tugmalari yoki barmoq.</p>
+            <div class="row">
+              <button type="button" class="primary" onclick="startGame()" data-ru="▶ Начать Игру" data-en="▶ Start Game">▶ O'yinni Boshlash</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-pad">
+          <div class="arrow-btns">
+            <button type="button" class="arrow-btn" onpointerdown="setMove(-1)" onpointerup="setMove(0)" onpointerleave="setMove(0)" aria-label="Move Left">◀</button>
+            <button type="button" class="arrow-btn" onpointerdown="setMove(1)" onpointerup="setMove(0)" onpointerleave="setMove(0)" aria-label="Move Right">▶</button>
+          </div>
+          <div class="row">
+            <button type="button" onclick="startGame()" data-ru="🔄 Рестарт" data-en="🔄 Restart">🔄 Qayta Boshlash</button>
+            <button type="button" onclick="resetHighScore()" data-ru="Сбросить рекорд" data-en="Reset Best">Rekordni tozalash</button>
+          </div>
+        </div>
+
+        <div class="toggle-pill">
+          <div>
+            <strong style="font-size:13.5px;" data-ru="Режим Ошибки ИИ (Pitfall Test):" data-en="AI Bug Simulator (Pitfall Mode):">AI Xato Rejimi (Pitfall Test):</strong>
+            <p id="modeHint" style="font-size:12px; color:var(--muted);" data-ru="Выкл: безопасная защита (HP не падает ниже 0)." data-en="OFF: Safe rules (HP stops at 0 & triggers Game Over).">O'chirilgan: Xavfsiz qoidalar (HP 0 da Game Over bo'ladi).</p>
+          </div>
+          <button type="button" id="pitfallBtn" onclick="togglePitfall()" data-ru="Защита: ВКЛ" data-en="Guards: ON">Himoya: YOQILGAN</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: GAME TUNER, VIBECODING PROMPT GENERATOR & QUESTS -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="card">
+          <h2 style="font-size:17px;" data-ru="1. Настройщик Переменных (Game Tuner)" data-en="1. Live Variable Tuner">1. O'zgaruvchilar Sozlagichi (Game Tuner)</h2>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span data-ru="Стартовые жизни (startHP)" data-en="Starting Lives (startHP)">Boshlang'ich jonlar (startHP)</span>
+              <span id="valHp">3</span>
+            </div>
+            <input id="cfgHp" type="range" min="1" max="5" value="3" oninput="syncConfig()">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span data-ru="Скорость падения (fallSpeed)" data-en="Drop Speed (fallSpeed)">Tushish tezligi (fallSpeed)</span>
+              <span id="valSpeed">4</span>
+            </div>
+            <input id="cfgSpeed" type="range" min="2" max="9" value="4" oninput="syncConfig()">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span data-ru="Длительность (timeLeft)" data-en="Round Timer (timeLeft)">O'yin vaqti (timeLeft)</span>
+              <span id="valTime">45s</span>
+            </div>
+            <input id="cfgTime" type="range" min="15" max="90" step="5" value="45" oninput="syncConfig()">
+          </div>
+          <div class="slider-row">
+            <div class="slider-head">
+              <span data-ru="Тема игры для промпта" data-en="Game Theme for Prompt">O'yin mavzusi (Prompt uchun)</span>
+            </div>
+            <select id="cfgTheme" onchange="syncConfig()">
+              <option value="Cyber Coin Rush" data-ru="Cyber Coin Rush (Монеты и Лазеры)" data-en="Cyber Coin Rush (Coins & Lasers)">Cyber Coin Rush (Tangalar va Lazerlar)</option>
+              <option value="Space Meteor Catcher" data-ru="Space Meteor (Космос и Звезды)" data-en="Space Meteor Catcher (Stars & Asteroids)">Space Meteor (Kosmos va Yulduzlar)</option>
+              <option value="Target Football Goalie" data-ru="Target Вратарь (Мячи и Красные карточки)" data-en="Target Goalie (Balls & Red Cards)">Target Darvozabon (To'plar va Qizil kartochka)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2 style="font-size:17px;" data-ru="2. Готовый Промпт для ИИ" data-en="2. Ready AI Game Prompt">2. AI Uchun Tayyor O'yin Prompti</h2>
+            <button type="button" class="primary" onclick="copyPrompt()" data-ru="Копировать" data-en="Copy Prompt">Nusxalash</button>
+          </div>
+          <pre id="promptPreview"></pre>
+        </section>
+
+        <section class="card">
+          <h2 style="font-size:17px;" data-ru="3. 4 Миссии Класса (10 Баллов)" data-en="3. 4 Class Missions (10 Points)">3. Sinf Missiyalari (10 Ball)</h2>
+          <div class="quest-item" id="q1">
+            <span>☐</span>
+            <span data-ru="Набрать 50+ очков за один раунд" data-en="Score 50+ points in a single round">1 ta o'yinda 50+ ball to'plash</span>
+          </div>
+          <div class="quest-item" id="q2">
+            <span>☐</span>
+            <span data-ru="Поймать бонус-звезду (+25) или сердечко (+1 HP)" data-en="Catch a bonus Star (+25) or Heart (+1 HP)">Bonus yulduz (+25) yoki jon (+1 HP) tutish</span>
+          </div>
+          <div class="quest-item" id="q3">
+            <span>☐</span>
+            <span data-ru="Включить Pitfall Test и увидеть баг с отрицательным HP" data-en="Toggle Pitfall Test and observe negative HP bug">Pitfall Test ni yoqib, manfiy HP xatosini ko'rish</span>
+          </div>
+          <div class="quest-item" id="q4">
+            <span>☐</span>
+            <span data-ru="Настроить ползунки и скопировать промпт" data-en="Tune sliders and copy custom AI prompt">Sozlagichlarni o'zgartirib promptni nusxalash</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" data-ru="Промпт скопирован!" data-en="Prompt copied!">Prompt nusxalandi!</div>
+
+  <script>
+    const BEST_KEY = "target_coin_rush_best_v1";
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let currentLang = "uz";
+    let muted = false;
+    let pitfallMode = false;
+    let audioCtx = null;
+
+    let cfg = { hp: 3, speed: 4, time: 45, theme: "Cyber Coin Rush" };
+    let state = {
+      running: false,
+      score: 0,
+      hp: 3,
+      timeLeft: 45,
+      best: parseInt(localStorage.getItem(BEST_KEY) || "0", 10) || 0,
+      playerX: 350,
+      playerW: 110,
+      moveDir: 0,
+      items: [],
+      particles: [],
+      spawnTick: 0,
+      lastSecTs: 0,
+      quests: { q1: false, q2: false, q3: false, q4: false }
+    };
+
+    const TEXTS = {
+      uz: {
+        overTitle: "O'yin Tugadi!",
+        winDesc: "Ajoyib! Qayta boshlash uchun tugmani bosing.",
+        soundOn: "🔊 Ovoz: YOQILGAN",
+        soundOff: "🔇 Ovoz: O'CHIQ",
+        guardOn: "Himoya: YOQILGAN",
+        guardOff: "XATO REJIMI (Pitfall)",
+        hintOn: "O'chirilgan: Xavfsiz qoidalar (HP 0 da Game Over bo'ladi).",
+        hintOff: "YOQILGAN: Xato rejimi! HP manfiyga (-1, -2) tushadi va Game Over ishlamaydi!",
+        copied: "Prompt nusxalandi!"
+      },
+      ru: {
+        overTitle: "Игра Окончена!",
+        winDesc: "Отлично! Нажмите кнопку для новой попытки.",
+        soundOn: "🔊 Звук: ВКЛ",
+        soundOff: "🔇 Звук: ВЫКЛ",
+        guardOn: "Защита: ВКЛ",
+        guardOff: "РЕЖИМ БАГА (Pitfall)",
+        hintOn: "Выкл: безопасная защита (HP не падает ниже 0).",
+        hintOff: "ВКЛ: Баг-режим! HP уходит в минус (-1, -2) без Game Over!",
+        copied: "Промпт скопирован!"
+      },
+      en: {
+        overTitle: "Game Over!",
+        winDesc: "Nice run! Press Start to play again.",
+        soundOn: "🔊 Sound: ON",
+        soundOff: "🔇 Sound: OFF",
+        guardOn: "Guards: ON",
+        guardOff: "BUG MODE (Pitfall)",
+        hintOn: "OFF: Safe rules (HP stops at 0 & triggers Game Over).",
+        hintOff: "ON: Bug Mode! HP goes negative (-1, -2) with no Game Over!",
+        copied: "Prompt copied!"
+      }
+    };
+
+    function playTone(freq, dur, type) {
+      if (muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function markQuest(id) {
+      if (state.quests[id]) return;
+      state.quests[id] = true;
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.add("done");
+        el.firstElementChild.textContent = "☑";
+      }
+    }
+
+    function syncConfig() {
+      cfg.hp = parseInt(document.getElementById("cfgHp").value, 10);
+      cfg.speed = parseInt(document.getElementById("cfgSpeed").value, 10);
+      cfg.time = parseInt(document.getElementById("cfgTime").value, 10);
+      cfg.theme = document.getElementById("cfgTheme").value;
+
+      document.getElementById("valHp").textContent = cfg.hp;
+      document.getElementById("valSpeed").textContent = cfg.speed;
+      document.getElementById("valTime").textContent = cfg.time + "s";
+
+      if (!state.running) {
+        state.hp = cfg.hp;
+        state.timeLeft = cfg.time;
+        updateHUD();
+      }
+      renderPrompt();
+    }
+
+    function renderPrompt() {
+      const prompt = [
+        `Create a single-file HTML/CSS/JS mini-game: "${cfg.theme}".`,
+        `Requirements:`,
+        `1. HTML5 Canvas (800x500) with smooth 60 FPS requestAnimationFrame loop.`,
+        `2. Player paddle controlled by ArrowLeft/ArrowRight keys, touch drag, and on-screen buttons.`,
+        `3. Falling objects: Gold Coin (+10 pts), Bonus Star (+25 pts), Hazard (-1 HP) at speed ${cfg.speed}.`,
+        `4. Variables HUD: score, hp (starts at ${cfg.hp}), timeLeft (${cfg.time}s countdown), and localStorage highScore.`,
+        `5. Boundary Guards: Game Over triggers at hp === 0 or timeLeft === 0; Restart resets score, hp, and objects cleanly.`
+      ].join("\n");
+      document.getElementById("promptPreview").textContent = prompt;
+    }
+
+    function updateHUD() {
+      document.getElementById("hudScore").textContent = state.score;
+      const hearts = state.hp > 0 ? "❤️".repeat(Math.min(state.hp, 6)) : `${state.hp} 💀`;
+      document.getElementById("hudHp").textContent = hearts;
+      document.getElementById("hudTime").textContent = state.timeLeft + "s";
+      document.getElementById("hudBest").textContent = state.best;
+    }
+
+    function startGame() {
+      state.running = true;
+      state.score = 0;
+      state.hp = cfg.hp;
+      state.timeLeft = cfg.time;
+      state.items = [];
+      state.particles = [];
+      state.playerX = (canvas.width - state.playerW) / 2;
+      state.lastSecTs = performance.now();
+      document.getElementById("gameOverlay").hidden = true;
+      updateHUD();
+      playTone(520, 0.12, "triangle");
+    }
+
+    function endGame() {
+      state.running = false;
+      if (state.score > state.best) {
+        state.best = state.score;
+        localStorage.setItem(BEST_KEY, String(state.best));
+      }
+      updateHUD();
+      const t = TEXTS[currentLang] || TEXTS.uz;
+      document.getElementById("overlayTitle").textContent = `${t.overTitle} (${state.score})`;
+      document.getElementById("overlayDesc").textContent = t.winDesc;
+      document.getElementById("gameOverlay").hidden = false;
+      playTone(220, 0.3, "sawtooth");
+    }
+
+    function resetHighScore() {
+      state.best = 0;
+      localStorage.removeItem(BEST_KEY);
+      updateHUD();
+    }
+
+    function setMove(dir) { state.moveDir = dir; }
+
+    function togglePitfall() {
+      pitfallMode = !pitfallMode;
+      const t = TEXTS[currentLang] || TEXTS.uz;
+      const btn = document.getElementById("pitfallBtn");
+      btn.textContent = pitfallMode ? t.guardOff : t.guardOn;
+      btn.classList.toggle("primary", pitfallMode);
+      document.getElementById("modeHint").textContent = pitfallMode ? t.hintOff : t.hintOn;
+      if (pitfallMode) markQuest("q3");
+    }
+
+    function toggleMute() {
+      muted = !muted;
+      const t = TEXTS[currentLang] || TEXTS.uz;
+      document.getElementById("muteBtn").textContent = muted ? t.soundOff : t.soundOn;
+    }
+
+    function copyPrompt() {
+      const txt = document.getElementById("promptPreview").textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      markQuest("q4");
+      const toast = document.getElementById("toast");
+      toast.textContent = (TEXTS[currentLang] || TEXTS.uz).copied;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function spawnItem() {
+      const roll = Math.random();
+      let kind = "coin", pts = 10, color = "#fbbf24", radius = 16;
+      if (roll > 0.88) { kind = "heart"; pts = 0; color = "#ec4899"; radius = 15; }
+      else if (roll > 0.72) { kind = "star"; pts = 25; color = "#38bdf8"; radius = 18; }
+      else if (roll < 0.28) { kind = "laser"; pts = -1; color = "#ef4444"; radius = 17; }
+      state.items.push({
+        x: 28 + Math.random() * (canvas.width - 56),
+        y: -20,
+        vy: cfg.speed + Math.random() * 1.8,
+        kind, pts, color, radius
+      });
+    }
+
+    function emitSparks(x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        state.particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 20, color
+        });
+      }
+    }
+
+    function step(now) {
+      ctx.fillStyle = "#071124";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle background grid
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < canvas.width; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+      }
+      for (let gy = 0; gy < canvas.height; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+      }
+
+      if (state.running) {
+        if (now - state.lastSecTs >= 1000) {
+          state.lastSecTs = now;
+          state.timeLeft = Math.max(0, state.timeLeft - 1);
+          updateHUD();
+          if (state.timeLeft === 0) { endGame(); }
+        }
+
+        state.playerX += state.moveDir * 8.5;
+        state.playerX = Math.max(8, Math.min(canvas.width - state.playerW - 8, state.playerX));
+
+        state.spawnTick++;
+        if (state.spawnTick >= Math.max(18, 42 - cfg.speed * 3)) {
+          state.spawnTick = 0;
+          spawnItem();
+        }
+
+        const py = canvas.height - 44;
+        for (let i = state.items.length - 1; i >= 0; i--) {
+          const it = state.items[i];
+          it.y += it.vy;
+
+          const hit = it.y + it.radius >= py && it.y - it.radius <= py + 22 &&
+                      it.x + it.radius >= state.playerX && it.x - it.radius <= state.playerX + state.playerW;
+          if (hit) {
+            if (it.kind === "laser") {
+              state.hp = pitfallMode ? state.hp - 1 : Math.max(0, state.hp - 1);
+              playTone(160, 0.16, "sawtooth");
+              emitSparks(it.x, it.y, "#ef4444");
+              if (!pitfallMode && state.hp <= 0) {
+                state.items.splice(i, 1);
+                endGame();
+                break;
+              }
+            } else if (it.kind === "heart") {
+              state.hp = Math.min(6, state.hp + 1);
+              markQuest("q2");
+              playTone(760, 0.14, "sine");
+              emitSparks(it.x, it.y, "#ec4899");
+            } else {
+              state.score += it.pts;
+              if (it.kind === "star") markQuest("q2");
+              if (state.score >= 50) markQuest("q1");
+              playTone(it.kind === "star" ? 880 : 660, 0.1, "triangle");
+              emitSparks(it.x, it.y, it.color);
+            }
+            updateHUD();
+            state.items.splice(i, 1);
+            continue;
+          }
+          if (it.y > canvas.height + 30) state.items.splice(i, 1);
+        }
+      }
+
+      // Draw falling items
+      state.items.forEach(it => {
+        ctx.save();
+        ctx.fillStyle = it.color;
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, it.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#061530";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const icon = it.kind === "laser" ? "✖" : it.kind === "heart" ? "♥" : it.kind === "star" ? "★" : "$";
+        ctx.fillText(icon, it.x, it.y + 1);
+        ctx.restore();
+      });
+
+      // Draw particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx; p.y += p.vy; p.life--;
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life / 20);
+        ctx.fillRect(p.x - 3, p.y - 3, 6, 6);
+        ctx.globalAlpha = 1;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      // Draw player basket
+      ctx.fillStyle = pitfallMode ? "#ef4444" : "#38bdf8";
+      ctx.beginPath();
+      ctx.roundRect(state.playerX, canvas.height - 44, state.playerW, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(state.playerX + 16, canvas.height - 40, state.playerW - 32, 4);
+
+      requestAnimationFrame(step);
+    }
+
+    // Keyboard & Pointer Controls
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setMove(-1);
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setMove(1);
+    });
+    window.addEventListener("keyup", e => {
+      if (["ArrowLeft", "ArrowRight", "a", "A", "d", "D"].includes(e.key)) setMove(0);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!state.running) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
+      state.playerX = Math.max(8, Math.min(canvas.width - state.playerW - 8, x - state.playerW / 2));
+    });
+
+    function toggleTheme() {
+      const r = document.documentElement;
+      r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    function cycleLang() {
+      const order = ["uz", "ru", "en"];
+      currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
+      document.documentElement.setAttribute("lang", currentLang);
+      document.querySelectorAll("[data-ru]").forEach(el => {
+        if (!el.dataset.uz) el.dataset.uz = el.textContent;
+        el.textContent = currentLang === "uz" ? el.dataset.uz : (el.dataset[currentLang] || el.dataset.uz);
+      });
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
+      const t = TEXTS[currentLang] || TEXTS.uz;
+      document.getElementById("muteBtn").textContent = muted ? t.soundOff : t.soundOn;
+      document.getElementById("pitfallBtn").textContent = pitfallMode ? t.guardOff : t.guardOn;
+      document.getElementById("modeHint").textContent = pitfallMode ? t.hintOff : t.hintOn;
+    }
+
+    syncConfig();
+    updateHUD();
+    requestAnimationFrame(step);
+  </script>
+</body>
+</html>

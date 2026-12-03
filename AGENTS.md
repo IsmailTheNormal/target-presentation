@@ -311,6 +311,10 @@ Bular real xatolar, allaqachon tuzatilgan. Yangi sahifada takrorlanmasin:
 | 34 | 7-8 | 12 | Qurollar va O'qlar Fizikasi: Trigonometriya va Traektoriya (Yangi: dars yo'l xaritasi slaydi) | ✅ tayyor |
 | 29 | 5-6 | 11 | Aqlli Shartlar: Agar... U Holda va Sezgirlik Bloklari (Magic Maze Game) | ✅ tayyor |
 | 30 | 5-6 | 12 | Vibecoding bilan Salon Buyurtma Kartasi (Scratch emas) | ✅ tayyor |
+| 32 | 10-11-sinf | 12 | AI API, Tool-Calling Agent va Real-Vaqt Ma'lumot Konveyeri | ✅ tayyor |
+| 36 | 9-sinf | 12 | Formalar, Regex va Real-Vaqt Kiber-Validatsiya Studiyasi | ✅ tayyor |
+| 37 | 7-8-sinf | 12 | Aqlli Dushman AI va Pathfinding: BFS / A* Labirint Dvigateli | ✅ tayyor |
+| 32 | 5-6-sinf | 12 | Vibecoding bilan Mini-O'yin: Tangalar, Jonlar (HP) va Taymer | ✅ tayyor |
 | 01 (Exp) | 10-11 / Senior | Tajribaviy | Kompyuter Asosiy Xotirasi: RAM, ROM, EPROM, DRAM, VRAM va Xotira Arxitekturasi (Floating Glassmorphism UI & Academic Reference Style) | ✅ tayyor |
 
 > - **2-Chorak Start (10-Hafta Barcha 4 Kohorta — Agentik Dasturlash va Avtonom Tizimlar):** Yangi chorak barcha sinflar uchun to'liq parallel ishlab chiqildi:

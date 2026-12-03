@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-ru="Cyber-Form &amp; Regex Studio · 9 Класс" data-en="Cyber-Form &amp; Regex Studio · Grade 9">Cyber-Form &amp; Regex Studio · 9-Sinf</title>
+  <link rel="icon" type="image/svg+xml" href="../../../../../assets/favicon.svg">
+  <style>
+    :root {
+      --bg: #f1f5fb; --surface: #ffffff; --surface-2: #e6edf7; --ink: #00214a;
+      --muted: #46587a; --border: #cbd7e7; --accent: #ff1100; --accent-soft: rgba(255, 17, 0, 0.10);
+      --green: #0b6b4f; --green-soft: rgba(11, 107, 79, 0.14); --amber: #b45309;
+      --sans: "Source Sans 3", Inter, system-ui, -apple-system, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+    :root[data-theme="dark"] {
+      --bg: #061530; --surface: #0e2249; --surface-2: #16305a; --ink: #e9eff8;
+      --muted: #a2b4ce; --border: #1e3a63; --accent: #ff3b26; --accent-soft: rgba(255, 59, 38, 0.16);
+      --green: #4ade80; --green-soft: rgba(74, 222, 128, 0.14); --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.5; padding: 20px 16px 60px; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 4px;
+    }
+    h1 { font-size: clamp(20px, 3vw, 28px); font-weight: 800; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button, .pill {
+      font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 14px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink); cursor: pointer; transition: transform 0.12s, border-color 0.15s;
+    }
+    button:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card h2 { font-size: 17px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; font-family: var(--mono); font-size: 13px; color: var(--ink);
+      background: var(--surface-2); border: 2px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      outline: none; transition: border-color 0.15s;
+    }
+    input.ok { border-color: var(--green); }
+    input.bad { border-color: var(--accent); }
+    .hint { font-size: 12.5px; color: var(--muted); min-height: 18px; }
+    .hint.ok { color: var(--green); font-weight: 700; }
+    .hint.bad { color: var(--accent); font-weight: 700; }
+    .meter-bar { height: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s, background 0.2s; }
+    .preview-box {
+      padding: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      font-family: var(--mono); font-size: 12.5px; word-break: break-word;
+    }
+    .preview-box.breach { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+    .quest {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+    .quest.done { border-color: var(--green); background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .score-pill {
+      font-family: var(--mono); font-size: 13px; font-weight: 800; padding: 4px 12px;
+      border-radius: 999px; background: var(--green-soft); color: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="eyebrow" data-ru="9 КЛАСС · 12-Я НЕДЕЛЯ · УРОК 36" data-en="GRADE 9 · WEEK 12 · LESSON 36">9-SINF · 12-HAFTA · 36-DARS</span>
+        <h1 data-ru="Cyber-Form &amp; Regex Студия: Защита и Энтропия" data-en="Cyber-Form &amp; Regex Studio: Sanitization &amp; Entropy">Cyber-Form &amp; Regex Studio: Himoya va Entropiya</h1>
+      </div>
+      <div class="controls">
+        <button type="button" id="langBtn" onclick="cycleLang()">UZ</button>
+        <button type="button" onclick="toggleTheme()" data-ru="Тема" data-en="Theme">Mavzu</button>
+        <a href="../prezentatsiya.html" class="pill" style="text-decoration:none;" data-ru="← Назад к слайдам" data-en="← Back to Slides">← Slaydlarga qaytish</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: LIVE REGEX TESTER -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <section class="card">
+          <h2 data-ru="1. Живой Regex Отладчик" data-en="1. Live Regex Pattern Debugger">1. Jonli Regex Sinov Maydoni</h2>
+          <div class="row">
+            <button type="button" class="active" onclick="loadRegex('phone', this)" data-ru="Телефон +998" data-en="Phone +998">Telefon +998</button>
+            <button type="button" onclick="loadRegex('email', this)" data-ru="Email" data-en="Email">Email</button>
+            <button type="button" onclick="loadRegex('promo', this)" data-ru="Промокод" data-en="Promo Code">Promokod</button>
+            <button type="button" onclick="loadRegex('slug', this)" data-ru="URL Slug" data-en="URL Slug">URL Slug</button>
+          </div>
+          <div>
+            <label for="regexPat" data-ru="Регулярное выражение (^...$ якоря!):" data-en="Regex Pattern (watch ^...$ anchors!):">Regex qolip (^...$ langarlari!):</label>
+            <input id="regexPat" type="text" oninput="evalRegex()">
+          </div>
+          <div>
+            <label for="regexSample" data-ru="Тестовая строка:" data-en="Test Input String:">Sinov matni:</label>
+            <input id="regexSample" type="text" oninput="evalRegex()">
+          </div>
+          <div id="regexResult" class="preview-box">—</div>
+          <div class="row">
+            <button type="button" onclick="testAnchorBypass()" data-ru="⚡ Атака без якорей ^$" data-en="⚡ Test Missing ^$ Anchor Bypass">⚡ Langarsiz ^$ hujumini sinash</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 data-ru="2. Квесты Студии (10 Баллов)" data-en="2. Studio Quests (10 Points)">2. Studiya Kvestlari (10 Ball)</h2>
+          <div class="quest" id="q1"><span>☐</span><span data-ru="Протестировать атаку без якорей ^$ в Regex отладчике" data-en="Test missing ^$ anchor bypass in Regex Debugger">Regex oynasida langarsiz ^$ hujumini tekshirish</span></div>
+          <div class="quest" id="q2"><span>☐</span><span data-ru="Увидеть прорыв XSS в «Уязвимом режиме», затем закрыть в «Защите»" data-en="Trigger XSS breach in Vulnerable mode, then block in Hardened mode">Zaif rejimda XSS ni ko'rib, Himoya rejimida yopish</span></div>
+          <div class="quest" id="q3"><span>☐</span><span data-ru="Создать пароль с энтропией >= 75 бит" data-en="Craft a password with Shannon entropy >= 75 bits">Entropiyasi >= 75 bit kuchli parol yaratish</span></div>
+          <div class="quest" id="q4"><span>☐</span><span data-ru="Экспортировать validation_rules.json" data-en="Export validation_rules.json ruleset">validation_rules.json qoidalarini eksport qilish</span></div>
+        </section>
+      </div>
+
+      <!-- RIGHT: HARDENED VS VULNERABLE BOOKING FORM -->
+      <section class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 data-ru="3. Форма Заказа: Уязвимая vs Защищенная" data-en="3. Booking Form: Vulnerable vs Hardened">3. Buyurtma Formasi: Zaif vs Himoyalangan</h2>
+          <span id="secBadge" class="score-pill">100 / 100</span>
+        </div>
+
+        <div class="row">
+          <button type="button" id="btnVuln" onclick="setMode(false)" data-ru="❌ Уязвимый режим" data-en="❌ Vulnerable Mode">❌ Zaif Rejim</button>
+          <button type="button" id="btnHard" class="active" onclick="setMode(true)" data-ru="✅ Защита ВКЛ" data-en="✅ Hardened Mode">✅ Himoya YOQILGAN</button>
+          <button type="button" onclick="exportRules()" data-ru="⬇ Экспорт JSON" data-en="⬇ Export JSON">⬇ JSON Eksport</button>
+        </div>
+
+        <div>
+          <label for="fName" data-ru="Имя клиента:" data-en="Client Name:">Mijoz ismi:</label>
+          <input id="fName" type="text" placeholder="Azizbek" data-placeholder-ru="Азизбек" data-placeholder-en="Azizbek" oninput="validateForm()">
+          <div id="hName" class="hint"></div>
+        </div>
+
+        <div>
+          <label for="fPhone" data-ru="Телефон (+998XXXXXXXXX):" data-en="Phone (+998XXXXXXXXX):">Telefon (+998XXXXXXXXX):</label>
+          <input id="fPhone" type="text" placeholder="+998901234567" data-placeholder-ru="+998901234567" data-placeholder-en="+998901234567" oninput="validateForm()">
+          <div id="hPhone" class="hint"></div>
+        </div>
+
+        <div>
+          <label for="fPass" data-ru="Пароль кабинета (Шеннон E = L · log₂R):" data-en="Account Password (Shannon E = L · log₂R):">Kabinet paroli (Shennon E = L · log₂R):</label>
+          <input id="fPass" type="text" placeholder="Parol kiriting..." data-placeholder-ru="Введите пароль..." data-placeholder-en="Enter password..." oninput="validateForm()">
+          <div class="meter-bar" style="margin-top:6px;"><div id="passFill" class="meter-fill"></div></div>
+          <div id="hPass" class="hint"></div>
+        </div>
+
+        <div class="row">
+          <button type="button" onclick="injectXss()" data-ru="☠ Вставить XSS" data-en="☠ Inject XSS">☠ XSS Hujumi</button>
+          <button type="button" onclick="injectSpaces()" data-ru="⬜ Вставить Пробелы" data-en="⬜ Inject Spaces">⬜ Bo'sh Probel</button>
+          <button type="button" class="primary" onclick="submitOrder()" data-ru="Отправить Заказ" data-en="Submit Booking">Buyurtma Yuborish</button>
+        </div>
+
+        <div id="outputPreview" class="preview-box" data-ru="Предпросмотр вывода появится здесь..." data-en="Sanitized output preview appears here...">Chiqish natijasi shu yerda ko'rinadi...</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      phone: { pat: "^\\+998\\d{9}$", sample: "+998901234567" },
+      email: { pat: "^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$", sample: "aziz@target.uz" },
+      promo: { pat: "^[A-Z]{4,8}\\d{2}$", sample: "BEAUTY10" },
+      slug:  { pat: "^[a-z0-9]+(?:-[a-z0-9]+)*$", sample: "barber-yunusobod-1" }
+    };
+
+    let currentLang = "uz";
+    let hardened = true;
+    const quests = { q1: false, q2: false, q3: false, q4: false };
+
+    const L10N = {
+      uz: {
+        match: "✅ MOS KELDI (MATCH)",
+        nomatch: "❌ MOS KELMADI (REJECTED)",
+        badRx: "⚠ Noto'g'ri Regex sintaksisi",
+        anchorWarn: "DIQQAT: ^ va $ yo'q! 'hacker +998901234567' ham o'tib ketdi!",
+        xssBreach: "🚨 XSS BUZILISHI! Zaif rejim <img onerror=...> kodini DOM ga chiqardi!",
+        xssSafe: "🛡 XAVFSIZ (textContent): XSS oddiy matn sifatida zararsizlantirildi: ",
+        emptyBad: "❌ Bo'sh probellar trim() bilan bloklandi!",
+        okName: "✅ Ism toza",
+        okPhone: "✅ +998 formati to'g'ri",
+        badPhone: "❌ +998 bilan 9 ta raqam kerak",
+        bits: "bit entropiya"
+      },
+      ru: {
+        match: "✅ СОВПАЛО (MATCH)",
+        nomatch: "❌ ОТКЛОНЕНО (NO MATCH)",
+        badRx: "⚠ Ошибка синтаксиса Regex",
+        anchorWarn: "ВНИМАНИЕ: без ^ и $ строка 'hacker +998901234567' прошла проверку!",
+        xssBreach: "🚨 ПРОРЫВ XSS! Уязвимый режим исполнил HTML/JS в DOM!",
+        xssSafe: "🛡 БЕЗОПАСНО (textContent): XSS обезврежен как текст: ",
+        emptyBad: "❌ Пробелы заблокированы через trim()!",
+        okName: "✅ Имя валидно",
+        okPhone: "✅ Формат +998 верный",
+        badPhone: "❌ Требуется +998 и 9 цифр",
+        bits: "бит энтропии"
+      },
+      en: {
+        match: "✅ MATCHED",
+        nomatch: "❌ REJECTED (NO MATCH)",
+        badRx: "⚠ Invalid Regex syntax",
+        anchorWarn: "WARNING: without ^ and $, 'hacker +998901234567' slipped right through!",
+        xssBreach: "🚨 XSS BREACH! Vulnerable mode injected raw HTML/JS into DOM!",
+        xssSafe: "🛡 SAFE (textContent): XSS neutralized as plain text: ",
+        emptyBad: "❌ Whitespace-only input blocked by trim()!",
+        okName: "✅ Valid name",
+        okPhone: "✅ Valid +998 format",
+        badPhone: "❌ Must match +998 followed by 9 digits",
+        bits: "bits entropy"
+      }
+    };
+
+    function markQuest(k) {
+      if (quests[k]) return;
+      quests[k] = true;
+      const el = document.getElementById(k);
+      if (el) { el.classList.add("done"); el.firstElementChild.textContent = "☑"; }
+    }
+
+    function loadRegex(key, btn) {
+      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("regexPat").value = PRESETS[key].pat;
+      document.getElementById("regexSample").value = PRESETS[key].sample;
+      evalRegex();
+    }
+
+    function evalRegex() {
+      const pat = document.getElementById("regexPat").value;
+      const sample = document.getElementById("regexSample").value;
+      const out = document.getElementById("regexResult");
+      const t = L10N[currentLang] || L10N.uz;
+      try {
+        const rx = new RegExp(pat);
+        const ok = rx.test(sample);
+        if (ok && !pat.startsWith("^") && sample.includes("hacker")) {
+          out.className = "preview-box breach";
+          out.textContent = t.anchorWarn;
+          markQuest("q1");
+        } else {
+          out.className = "preview-box";
+          out.textContent = (ok ? t.match : t.nomatch) + " -> " + JSON.stringify(sample);
+        }
+      } catch (e) {
+        out.className = "preview-box breach";
+        out.textContent = t.badRx + ": " + e.message;
+      }
+    }
+
+    function testAnchorBypass() {
+      document.getElementById("regexPat").value = "\\+998\\d{9}";
+      document.getElementById("regexSample").value = "hacker +998901234567 <script>";
+      evalRegex();
+    }
+
+    function calcEntropy(pw) {
+      if (!pw) return 0;
+      let pool = 0;
+      if (/[a-z]/.test(pw)) pool += 26;
+      if (/[A-Z]/.test(pw)) pool += 26;
+      if (/\d/.test(pw)) pool += 10;
+      if (/[^A-Za-z0-9]/.test(pw)) pool += 32;
+      return Math.round(pw.length * Math.log2(Math.max(pool, 1)));
+    }
+
+    function validateForm() {
+      const t = L10N[currentLang] || L10N.uz;
+      const nameRaw = document.getElementById("fName").value;
+      const phoneVal = document.getElementById("fPhone").value.trim();
+      const passVal = document.getElementById("fPass").value;
+
+      const nameEl = document.getElementById("fName");
+      const phoneEl = document.getElementById("fPhone");
+      const hName = document.getElementById("hName");
+      const hPhone = document.getElementById("hPhone");
+
+      if (hardened) {
+        const cleanName = nameRaw.trim();
+        const nameOk = cleanName.length >= 2 && !/[<>]/.test(cleanName);
+        nameEl.className = cleanName ? (nameOk ? "ok" : "bad") : "";
+        hName.className = "hint " + (cleanName ? (nameOk ? "ok" : "bad") : "");
+        hName.textContent = !nameRaw ? "" : (!cleanName ? t.emptyBad : (nameOk ? t.okName : t.xssSafe + cleanName));
+
+        const phoneOk = /^\+998\d{9}$/.test(phoneVal);
+        phoneEl.className = phoneVal ? (phoneOk ? "ok" : "bad") : "";
+        hPhone.className = "hint " + (phoneVal ? (phoneOk ? "ok" : "bad") : "");
+        hPhone.textContent = phoneVal ? (phoneOk ? t.okPhone : t.badPhone) : "";
+      } else {
+        nameEl.className = "";
+        phoneEl.className = "";
+        hName.textContent = "";
+        hPhone.textContent = "";
+      }
+
+      const bits = calcEntropy(passVal);
+      const pct = Math.min(100, Math.round((bits / 90) * 100));
+      const fill = document.getElementById("passFill");
+      fill.style.width = pct + "%";
+      fill.style.background = bits >= 75 ? "var(--green)" : (bits >= 45 ? "var(--amber)" : "var(--accent)");
+      document.getElementById("hPass").textContent = bits + " " + t.bits;
+      if (bits >= 75) markQuest("q3");
+    }
+
+    function setMode(isHardened) {
+      hardened = isHardened;
+      document.getElementById("btnHard").classList.toggle("active", hardened);
+      document.getElementById("btnVuln").classList.toggle("active", !hardened);
+      document.getElementById("secBadge").textContent = hardened ? "100 / 100" : "20 / 100";
+      validateForm();
+    }
+
+    function injectXss() {
+      document.getElementById("fName").value = "<img src=x onerror=alert('XSS')>";
+      validateForm();
+      submitOrder();
+    }
+
+    function injectSpaces() {
+      document.getElementById("fName").value = "     ";
+      validateForm();
+      submitOrder();
+    }
+
+    function submitOrder() {
+      const t = L10N[currentLang] || L10N.uz;
+      const nameRaw = document.getElementById("fName").value;
+      const out = document.getElementById("outputPreview");
+
+      if (!hardened) {
+        if (/[<>]/.test(nameRaw)) {
+          out.className = "preview-box breach";
+          out.textContent = t.xssBreach + " -> " + nameRaw;
+          return;
+        }
+        out.className = "preview-box";
+        out.textContent = "Saved (unsafe): " + JSON.stringify({ name: nameRaw, phone: document.getElementById("fPhone").value });
+        return;
+      }
+
+      if (!nameRaw.trim()) {
+        out.className = "preview-box breach";
+        out.textContent = t.emptyBad;
+        return;
+      }
+      out.className = "preview-box";
+      out.textContent = t.xssSafe + nameRaw.trim();
+      if (/[<>]/.test(nameRaw)) markQuest("q2");
+    }
+
+    function exportRules() {
+      const data = {
+        phoneRegex: "^\\+998\\d{9}$",
+        emailRegex: "^[^@\\s]+@[^@\\s]+\\.[a-z]{2,}$",
+        minPasswordEntropyBits: 75,
+        xssDefense: "textContent + trim()"
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "validation_rules.json";
+      a.click();
+      markQuest("q4");
+    }
+
+    function toggleTheme() {
+      const r = document.documentElement;
+      r.setAttribute("data-theme", r.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    }
+
+    function cycleLang() {
+      const order = ["uz", "ru", "en"];
+      currentLang = order[(order.indexOf(currentLang) + 1) % order.length];
+      document.documentElement.setAttribute("lang", currentLang);
+      document.querySelectorAll("[data-ru]").forEach(el => {
+        if (!el.dataset.uz) el.dataset.uz = el.textContent;
+        el.textContent = currentLang === "uz" ? el.dataset.uz : (el.dataset[currentLang] || el.dataset.uz);
+      });
+      document.querySelectorAll("[data-placeholder-ru]").forEach(el => {
+        if (!el.dataset.placeholderUz) el.dataset.placeholderUz = el.placeholder;
+        const k = "placeholder" + currentLang[0].toUpperCase() + currentLang.slice(1);
+        el.placeholder = el.dataset[k] || el.dataset.placeholderUz;
+      });
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
+      evalRegex();
+      validateForm();
+    }
+
+    loadRegex("phone", document.querySelector(".card .row button"));
+    validateForm();
+  </script>
+</body>
+</html>
