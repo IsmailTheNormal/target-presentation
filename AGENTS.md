@@ -315,6 +315,9 @@ Bular real xatolar, allaqachon tuzatilgan. Yangi sahifada takrorlanmasin:
 | 36 | 9-sinf | 12 | Formalar, Regex va Real-Vaqt Kiber-Validatsiya Studiyasi | ✅ tayyor |
 | 37 | 7-8-sinf | 12 | Aqlli Dushman AI va Pathfinding: BFS / A* Labirint Dvigateli | ✅ tayyor |
 | 32 | 5-6-sinf | 12 | Vibecoding bilan Mini-O'yin: Tangalar, Jonlar (HP) va Taymer | ✅ tayyor |
+| 33 | 10-11-sinf | 13 | Design System Muhandisligi: Tokenlar, Komponentlar va AI bilan Sifat Nazorati | ✅ tayyor |
+| 37 | 9-sinf | 13 | PWA Asoslari: Service Worker va Offline Kesh | ✅ tayyor |
+| 38 | 7-8-sinf | 13 | Kiber-Memory: Kartalar, Holat va Vaqt bilan Vibecoding | ✅ tayyor |
 | 01 (Exp) | 10-11 / Senior | Tajribaviy | Kompyuter Asosiy Xotirasi: RAM, ROM, EPROM, DRAM, VRAM va Xotira Arxitekturasi (Floating Glassmorphism UI & Academic Reference Style) | ✅ tayyor |
 
 > - **2-Chorak Start (10-Hafta Barcha 4 Kohorta — Agentik Dasturlash va Avtonom Tizimlar):** Yangi chorak barcha sinflar uchun to'liq parallel ishlab chiqildi:

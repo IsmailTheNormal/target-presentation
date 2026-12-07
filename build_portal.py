@@ -40,6 +40,8 @@ COHORTS = [
             "7-hafta": {"uz": "7-hafta: Penetration Testing, Ethical Hacking va CVSS Skaner", "ru": "7-неделя: Penetration Testing, Ethical Hacking и Сканер CVSS", "en": "Week 7: Penetration Testing, Ethical Hacking & CVSS Scanner"},
             "10-hafta": {"uz": "10-hafta: Agentik AI va ReAct tsikli", "ru": "10-неделя: Агентный ИИ и цикл ReAct", "en": "Week 10: Agentic AI & ReAct Loop"},
             "11-hafta": {"uz": "11-hafta: Agent xotirasi va Multi-Agent tizimlari", "ru": "11-неделя: Память агентов и мультиагентные системы", "en": "Week 11: Agent Memory & Multi-Agent Systems"},
+            "12-hafta": {"uz": "12-hafta: Spec-Driven Vibecoding va AI API konveyeri", "ru": "12-неделя: Spec-Driven Vibecoding и AI-конвейер", "en": "Week 12: Spec-Driven Vibecoding & AI Pipelines"},
+            "13-hafta": {"uz": "13-hafta: Design System, Tokenlar va Sifat Nazorati", "ru": "13-неделя: Дизайн-система, токены и контроль качества", "en": "Week 13: Design Systems, Tokens & Quality Gates"},
         }
     },
     {
@@ -68,6 +70,7 @@ COHORTS = [
             "10-hafta": {"uz": "10-hafta: Zamonaviy JavaScript ES6+ va Async chuqurlik", "ru": "10-неделя: Современный JavaScript ES6+ и асинхронность", "en": "Week 10: Modern JavaScript ES6+ & Async Depth"},
             "11-hafta": {"uz": "11-hafta: Komponentlar va SPA arxitekturasi", "ru": "11-неделя: Компоненты и архитектура SPA", "en": "Week 11: Components & SPA Architecture"},
             "12-hafta": {"uz": "12-hafta: Spec-Driven Vibecoding va Micro-SaaS", "ru": "12-неделя: Spec-Driven Vibecoding и Micro-SaaS", "en": "Week 12: Spec-Driven Vibecoding & Micro-SaaS"},
+            "13-hafta": {"uz": "13-hafta: PWA, Service Worker va Offline kesh", "ru": "13-неделя: PWA, Service Worker и офлайн-кэш", "en": "Week 13: PWA, Service Workers & Offline Cache"},
         }
     },
     {
@@ -96,6 +99,7 @@ COHORTS = [
             "10-hafta": {"uz": "10-hafta: Matritsalar va Xaritalar (Tilemaps)", "ru": "10-неделя: Матрицы и карты (Tilemaps)", "en": "Week 10: Matrices & Tilemaps"},
             "11-hafta": {"uz": "11-hafta: Kamera, Fog of War va GTA 2D Cyber City", "ru": "11-неделя: Камера, туман войны и GTA 2D", "en": "Week 11: Camera, Fog of War & GTA 2D"},
             "12-hafta": {"uz": "12-hafta: Qurollar va O‘qlar Fizikasi: atan2 va traektoriya", "ru": "12-неделя: Физика оружия: atan2 и траектория", "en": "Week 12: Weapon & Projectile Physics"},
+            "13-hafta": {"uz": "13-hafta: Kiber-Memory: Holat, Vaqt va Vibecoding", "ru": "13-неделя: Кибер-Мемори: состояние, время и вайбкодинг", "en": "Week 13: Cyber Memory, State & Vibecoding"},
         }
     },
     {
