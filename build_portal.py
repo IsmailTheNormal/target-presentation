@@ -9,6 +9,7 @@ path routing, live search, and dark/light trilingual theme.
 import os
 import re
 import json
+import datetime
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CLASSES_DIR = os.path.join(BASE_DIR, "classes")
@@ -226,6 +227,19 @@ def parse_lesson(sinf_id, week_id, lesson_id, lesson_path):
         title["ru"] = title["uz"]
         title["en"] = title["uz"]
 
+    # Last-modified date = newest lesson file (not a hardcoded placeholder).
+    modified = ""
+    try:
+        mtimes = []
+        for root, _dirs, files in os.walk(lesson_path):
+            for name in files:
+                if name.lower().endswith((".html", ".md")):
+                    mtimes.append(os.path.getmtime(os.path.join(root, name)))
+        if mtimes:
+            modified = datetime.datetime.fromtimestamp(max(mtimes)).strftime("%d.%m.%Y")
+    except OSError:
+        modified = ""
+
     return {
         "id": lesson_id,
         "num": lesson_num,
@@ -237,7 +251,7 @@ def parse_lesson(sinf_id, week_id, lesson_id, lesson_path):
         "v_url": f"classes/{sinf_id}/{week_id}/{lesson_id}/varaqa.html" if has_v else None,
         "interactive_url": interactive_url,
         "interactive_name": interactive_name,
-        "modified": "12.10.2026"
+        "modified": modified
     }
 
 def build_data():
