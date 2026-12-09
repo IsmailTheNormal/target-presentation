@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title data-ru="Урок 39: Умный враг и Pathfinding: лабиринтный движок BFS / A*" data-en="Lesson 39: Smart Enemy &amp; Pathfinding: BFS / A* Maze Engine">39-dars: Aqlli Dushman va Pathfinding: BFS / A* Labirint Dvigateli</title>
+<link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="../../../../assets/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* ============================================================
+   TARGET INTERNATIONAL SCHOOL — CANONICAL PRESENTATION SYSTEM
+   Dizayn standarti: Minimalist Typographic Glassmorphism UI
+   Sensorli Smartboard, Planshet va Desktop moslashuvi
+   ============================================================ */
+
+:root {
+  --deck-scale: 1;
+  --ink: #00214A;
+  --ink-2: #384A66;
+  --ink-3: #6B7C96;
+  --bg: #F4F7FC;
+  --panel: #FFFFFF;
+  --panel-2: #EAF0F8;
+  --rule: #D5E0EE;
+  --hair: #E2EAF4;
+  --accent: #FF1100;
+  --accent-ink: #C21000;
+  --accent-soft: rgba(255, 17, 0, 0.08);
+  --green: #0B6B4F;
+  --green-soft: #DDF0E8;
+  --purple: #5B21B6;
+  --purple-soft: #EDE9FE;
+  --amber: #B45309;
+  --amber-soft: #FEF3C7;
+  --cyan: #0E7490;
+  --cyan-soft: #CFFAFE;
+  
+  --shadow-dock: 0 12px 36px rgba(0, 33, 74, 0.14), 0 2px 8px rgba(0, 33, 74, 0.06);
+  --shadow-card: 0 4px 18px rgba(0, 33, 74, 0.05);
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(213, 224, 238, 0.8);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #EAF1FB;
+    --ink-2: #A5B6CD;
+    --ink-3: #75869D;
+    --bg: #061530;
+    --panel: #0E2249;
+    --panel-2: #16305A;
+    --rule: #1E3A63;
+    --hair: #152B4D;
+    --accent: #FF3B26;
+    --accent-ink: #FF7563;
+    --accent-soft: rgba(255, 59, 38, 0.14);
+    --green: #4ADE80;
+    --green-soft: rgba(74, 222, 128, 0.12);
+    --purple: #C084FC;
+    --purple-soft: rgba(192, 132, 252, 0.12);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.12);
+    --cyan: #38BDF8;
+    --cyan-soft: rgba(56, 189, 248, 0.12);
+    
+    --shadow-dock: 0 16px 44px rgba(0, 0, 0, 0.45);
+    --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.25);
+    --glass-bg: rgba(14, 34, 73, 0.88);
+    --glass-border: rgba(30, 58, 99, 0.8);
+  }
+}
+
+:root[data-theme="dark"] {
+  --ink: #EAF1FB;
+  --ink-2: #A5B6CD;
+  --ink-3: #75869D;
+  --bg: #061530;
+  --panel: #0E2249;
+  --panel-2: #16305A;
+  --rule: #1E3A63;
+  --hair: #152B4D;
+  --accent: #FF3B26;
+  --accent-ink: #FF7563;
+  --accent-soft: rgba(255, 59, 38, 0.14);
+  --green: #4ADE80;
+  --green-soft: rgba(74, 222, 128, 0.12);
+  --purple: #C084FC;
+  --purple-soft: rgba(192, 132, 252, 0.12);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.12);
+  --cyan: #38BDF8;
+  --cyan-soft: rgba(56, 189, 248, 0.12);
+  
+  --shadow-dock: 0 16px 44px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.25);
+  --glass-bg: rgba(14, 34, 73, 0.88);
+  --glass-border: rgba(30, 58, 99, 0.8);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* ============================================================
+   TOP FLOATING BRAND PILL (Always accessible, never breaks)
+   ============================================================ */
+.floating-brand {
+  position: fixed;
+  top: 18px;
+  left: 24px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.floating-brand:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 38px rgba(0, 33, 74, 0.18);
+}
+.floating-brand .brand-svg {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+.floating-brand .brand-svg .brand-navy {
+  fill: var(--ink);
+}
+.floating-brand .brand-svg .brand-navy-stroke {
+  stroke: var(--ink);
+  fill: none;
+}
+.floating-brand .brand-svg .brand-red {
+  fill: var(--accent);
+}
+.floating-brand .brand-svg .brand-red-stroke {
+  stroke: var(--accent);
+  fill: none;
+}
+.floating-brand .tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  padding: 2px 8px;
+  background: var(--accent-soft);
+  border-radius: 6px;
+}
+
+/* Teacher-only Solution Lock Standard */
+.teacher-solution-only {
+  display: none !important;
+}
+:root[data-show-solutions="true"] .teacher-solution-only {
+  display: inline-flex !important;
+}
+
+/* ============================================================
+   BOTTOM-RIGHT FLOATING GLASS DOCK (Language, Nav, Theme, Notes)
+   ============================================================ */
+.floating-dock {
+  position: fixed;
+  bottom: 20px;
+  right: 24px;
+  left: auto;
+  transform: none;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+}
+.dock-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-2);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+  outline: none;
+  touch-action: manipulation;
+}
+.dock-btn svg {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.dock-btn:hover, .dock-btn:focus-visible {
+  background: var(--panel-2);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.dock-btn:active {
+  transform: scale(0.96);
+}
+.dock-btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+.dock-btn.nav-btn {
+  padding: 6px 10px;
+  color: var(--accent);
+}
+.dock-btn.scale-label-btn {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 5px 8px;
+  min-width: 44px;
+}
+
+/* Counter & Phase Pills */
+.floating-counter {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 100;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  padding: 6px 16px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+}
+.floating-counter .curr {
+  color: var(--accent);
+}
+.floating-phase {
+  position: fixed;
+  bottom: 24px;
+  left: 28px;
+  z-index: 100;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  padding: 6px 14px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-dock);
+}
+
+/* ============================================================
+   TOUCH CONTROLLER & SCREEN EDGE TAP ZONES (Smartboard & Mobile)
+   ============================================================ */
+.screen-edge-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 96px;
+  background: rgba(0, 33, 74, 0.04);
+  border: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 32px;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 85;
+  opacity: 0.35;
+  border-radius: 12px;
+  transition: opacity 0.2s, background 0.2s, transform 0.2s, color 0.2s;
+  user-select: none;
+  touch-action: manipulation;
+}
+.screen-edge-nav:hover, .screen-edge-nav:active {
+  opacity: 0.95;
+  background: var(--panel);
+  color: var(--accent);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: var(--shadow-dock);
+}
+.screen-edge-nav.prev-edge { left: 14px; }
+.screen-edge-nav.next-edge { right: 14px; }
+@media (max-width: 900px) {
+  .screen-edge-nav { display: none; }
+}
+
+/* ============================================================
+   STAGE & SLIDES LAYOUT
+   ============================================================ */
+.stage {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(60px, 9vh, 90px) clamp(32px, 6vw, 100px);
+  max-width: 1400px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow-y: auto;
+  zoom: var(--deck-scale, 1);
+}
+.slide.is-on {
+  display: flex;
+}
+
+/* Typographic Headings & Elements */
+h1 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(34px, 4.8vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--ink);
+}
+h2 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(24px, 3.2vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 8px 0;
+  color: var(--ink);
+}
+h3 {
+  font-family: "Manrope", sans-serif;
+  font-size: clamp(16px, 1.8vw, 22px);
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  color: var(--ink);
+}
+p {
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
+  margin: 0;
+  color: var(--ink-2);
+}
+.lede {
+  font-size: clamp(17px, 1.8vw, 22px);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 85ch;
+  margin-top: 8px;
+}
+.eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ============================================================
+   GRID CONTAINERS & CARDS
+   ============================================================ */
+.grid {
+  display: grid;
+  gap: clamp(14px, 1.8vw, 24px);
+  margin-top: clamp(16px, 2.2vh, 28px);
+}
+.grid.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 900px) {
+  .grid.c2, .grid.c3, .grid.c4 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 24px);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card.accent { border-left: 4px solid var(--accent); }
+.card.green { border-left: 4px solid var(--green); }
+.card.purple { border-left: 4px solid var(--purple); }
+.card.amber { border-left: 4px solid var(--amber); }
+
+/* Code Blocks */
+pre.code-block {
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(12px, 1.2vw, 14px);
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-x: auto;
+  user-select: text;
+}
+
+/* Interactive Quiz Box */
+.quiz-box {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: clamp(16px, 2.2vw, 26px);
+  margin-top: 14px;
+  box-shadow: var(--shadow-card);
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0;
+}
+.quiz-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.quiz-opt:hover {
+  background: var(--panel-2);
+  border-color: var(--accent);
+}
+.quiz-opt.correct {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+.quiz-opt.wrong {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.fix-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 999px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.fix-btn:hover {
+  transform: translateY(-1px);
+  background: var(--accent-ink);
+}
+.quiz-reveal {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--panel-2);
+  border-left: 3px solid var(--green);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   TEACHER NOTES DRAWER (N Key)
+   ============================================================ */
+.notes-drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border-top: 3px solid var(--accent);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
+  padding: 24px 32px;
+  z-index: 200;
+  transform: translateY(105%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+.notes-drawer.open {
+  transform: translateY(0);
+}
+.notes-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.notes-title {
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.notes-content {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  user-select: text;
+}
+
+/* ============================================================
+   KEYBOARD HELP MODAL (? Key)
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 20, 50, 0.6);
+  backdrop-filter: blur(8px);
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open {
+  display: flex;
+}
+.modal-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 28px 32px;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: var(--shadow-dock);
+}
+.help-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 20px;
+  align-items: center;
+  margin: 18px 0;
+  font-size: 14px;
+}
+kbd {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  background: var(--panel-2);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--ink);
+  box-shadow: 0 2px 0 var(--rule);
+}
+
+/* Compiler Layout Extensions */
+.hero-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 22px; }
+.cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 900px) { .hero-split, .cards-grid { grid-template-columns: 1fr !important; } }
+.box {
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 14px;
+  padding: clamp(14px, 1.8vw, 22px); box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.box .tag {
+  font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink);
+  background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; width: fit-content;
+}
+.callout {
+  background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow-card);
+}
+.timer-row {
+  margin-top: 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+  justify-content: space-between; background: var(--panel); border: 1px solid var(--rule);
+  border-radius: 14px; padding: 16px 20px; box-shadow: var(--shadow-card);
+}
+.timer-big {
+  font-family: "JetBrains Mono", monospace; font-size: clamp(28px, 3vw, 40px);
+  font-weight: 800; color: var(--accent); letter-spacing: -0.02em;
+}
+</style>
+</head>
+<body>
+
+<!-- TOP FLOATING BRAND PILL (Always works offline & online, auto theme-aware) -->
+<a href="../../../../index.html" class="floating-brand" title="Bosh sahifa / Home" data-title-ru="Главная страница / Home" data-title-en="Home Page">
+  <svg class="brand-svg" viewBox="0 0 738 177" width="128" height="31">
+    <g transform="translate(8, 7) scale(1.70)">
+      <path class="brand-navy-stroke" stroke-width="11.5" stroke-linecap="butt"
+            d="M 54.5 7.9 A 40.5 40.5 0 0 1 88.1 41.5 M 88.1 54.5 A 40.5 40.5 0 0 1 54.5 88.1 M 41.5 88.1 A 40.5 40.5 0 0 1 7.9 54.5 M 7.9 41.5 A 40.5 40.5 0 0 1 41.5 7.9" />
+      <circle class="brand-red-stroke" cx="48" cy="48" r="17.2" stroke-width="7.2" />
+      <rect class="brand-red" x="45.6" y="3" width="4.8" height="28" rx="0.5" />
+      <rect class="brand-red" x="45.6" y="65" width="4.8" height="28" rx="0.5" />
+      <rect class="brand-red" x="3" y="45.6" width="28" height="4.8" rx="0.5" />
+      <rect class="brand-red" x="65" y="45.6" width="28" height="4.8" rx="0.5" />
+      <circle class="brand-navy" cx="48" cy="48" r="7.2" />
+    </g>
+    <text x="198" y="106" font-family="'Manrope', system-ui, sans-serif" font-weight="900" font-size="96" letter-spacing="-0.5">
+      <tspan class="brand-navy">T</tspan><tspan class="brand-red">A</tspan><tspan class="brand-navy">RGET</tspan>
+    </text>
+    <text x="202" y="150" font-family="'Source Sans 3', system-ui, sans-serif" font-weight="700" font-size="24" letter-spacing="7.5" class="brand-navy">INTERNATIONAL SCHOOL</text>
+  </svg>
+  <span class="tag" data-ru="7–8 КЛАСС" data-en="GRADE 7–8">7–8-SINF</span>
+</a>
+
+<!-- COUNTER & PHASE PILLS -->
+<div class="floating-counter" onclick="handleCounterTap()" style="cursor:pointer;" title="O'qituvchi rejimi uchun 3 marta bosing" data-title-ru="Нажмите 3 раза для режима учителя" data-title-en="Triple-tap for Teacher Mode"><span class="curr" id="currSlide">1</span> / <span id="totalSlides">13</span></div>
+<div class="floating-phase" id="phasePill" data-ru="Введение" data-en="Introduction">Kirish</div>
+
+<!-- SCREEN EDGE TAP NAV (For Smartboards, touch displays & fast mouse navigation) -->
+<button class="screen-edge-nav prev-edge" onclick="prevSlide()" aria-label="Previous slide" title="Oldingi slayd (←)" data-title-ru="Предыдущий слайд (←)" data-title-en="Previous slide (←)">‹</button>
+<button class="screen-edge-nav next-edge" onclick="nextSlide()" aria-label="Next slide" title="Keyingi slayd (→)" data-title-ru="Следующий слайд (→)" data-title-en="Next slide (→)">›</button>
+
+<!-- ============================================================
+     SLIDES STAGE
+     ============================================================ -->
+<div class="stage">
+  <!-- SLIDE 1: TITUL -->
+  <section class="slide is-on" data-phase="Kirish|Введение|Intro" data-time="00:00–04:00">
+    <div class="eyebrow"><span class="t" data-ru="7–8 класс · 14-Я НЕДЕЛЯ · УРОК 39" data-en="Grade 7–8 · WEEK 14 · LESSON 39">7–8-sinf · 14-HAFTA · 39-DARS</span></div>
+    <h1 class="display" data-ru="Умный враг и Pathfinding: лабиринтный движок BFS / A*" data-en="Smart Enemy &amp; Pathfinding: BFS / A* Maze Engine">Aqlli Dushman va Pathfinding: BFS / A* Labirint Dvigateli</h1>
+    <p class="lede" data-ru="Враг не проходит сквозь стены. Он читает лабиринт как граф и считает кратчайший путь — а не бродит наугад." data-en="An enemy cannot walk through walls. It reads the maze as a graph and computes the shortest path — not random wandering.">Dushman devor orasidan o&#x27;tolmaydi. U labirintni graf deb o&#x27;qiydi va eng qisqa yo&#x27;lni hisoblaydi — tasodifiy yurish emas.</p>
+    <div class="hero-split">
+      <div class="box">
+        <div class="tag" data-ru="Формат урока" data-en="Class Format">80 daqiqalik Juftlik Blok</div>
+        <h3 data-ru="Практическая миссия" data-en="Hands-on Mission">Amaliy Missiya</h3>
+        <p data-ru="Каждый ученик реализует работающий компонент и проходит тестирование." data-en="Each student implements a functional component and undergoes testing.">Har bir o'quvchi dars oxirida ishlaydigan natijaga erishadi va kiber-testdan o'tadi.</p>
+      </div>
+      <div class="box">
+        <div class="tag" data-ru="Стандарт оценки" data-en="Assessment Rubric">10 Ballik Mezon</div>
+        <h3 data-ru="3 Уровня сложности" data-en="3-Tier Homework">3 Darajali Rubrika</h3>
+        <p data-ru="4 балла: База · 4 балла: Проект · 2 балла: Кибер-Вызов." data-en="4 pts: Base · 4 pts: Project · 2 pts: Cyber-Challenge.">4 ball: Baza · 4 ball: Amaliy Loyiha · 2 ball: Kiber-Chaqiruv.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: MANDATORY HW REVIEW & BRIDGE -->
+  <section class="slide" data-phase="Uy Vazifasi Tahlili|Разбор Д/З|HW Review" data-time="04:00–10:00">
+    <div class="eyebrow"><span class="t" data-ru="АНАЛИЗ Д/З · РАЗБОР ОШИБОК" data-en="HOMEWORK AUDIT · PITFALL REVIEW">UY VAZIFASI TAHLILI · XATOLAR REVIZIYASI</span></div>
+    <h2 data-ru="Разбор Домашнего Задания и Мост к Новой Теме" data-en="Homework Autopsy and Bridge to Today's Topic">O'tgan Dars Vazifasi Tahlili va Yangi Mavzuga Ko'prik</h2>
+    <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
+      <div class="box" style="border-left:4px solid var(--accent);">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="Типичная ошибка" data-en="Common Pitfall">Xato Tahlili (Pitfall)</div>
+        <h3 data-ru="Ошибка: враг идёт по прямой и упирается в стену" data-en="Pitfall: the enemy walks in a straight line into a wall">Xato: dushman to&#x27;g&#x27;ri chiziqqa yurib devorga tiqiladi</h3>
+        <p data-ru="В игре 38 мы целиком заменяли массив состояния. Та же ошибка: движение через `dx, dy` застревает врага в стене." data-en="In Lesson 38 we replaced the whole state array. The same mistake here: moving with `dx, dy` leaves the enemy stuck in a wall.">38-darsdagi memory o&#x27;yinida holat massivini butunlay almashtirdik. Xuddi shunday xato: `dx, dy` bilan to&#x27;g&#x27;ri harakat qilsak, dushman devorda qotib qoladi.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>// ❌ Xato: devor tekshirilmaydi
+function chase() {
+  enemy.x += Math.sign(hero.x - enemy.x);
+  enemy.y += Math.sign(hero.y - enemy.y);
+}
+// natija: dushman devor ichida qotadi</code></pre>
+      </div>
+      <div class="box" style="border-left:4px solid var(--green);">
+        <div class="tag" style="color:var(--green); background:var(--green-soft);" data-ru="Золотой стандарт" data-en="Golden Standard">Oltin Yechim (Best Practice)</div>
+        <h3 data-ru="Золотой стандарт: сетка и поиск пути" data-en="Golden standard: grid cells and path search">Oltin yechim: katakchalarga bo&#x27;lib, yo&#x27;l qidirish</h3>
+        <p data-ru="Лабиринт — это 2D-массив. Каждая пустая клетка — узел графа. Враг ищет кратчайший путь по соседним клеткам." data-en="The maze is a 2D array. Each empty cell is a graph node. The enemy finds the shortest path through neighbours.">Labirint 2D massiv. Har bir bo&#x27;sh katakcha — graf tuguni. Dushman qo&#x27;shni katakchalar bo&#x27;ylab eng qisqa yo&#x27;lni topadi.</p>
+        <pre class="code-block" style="margin-top:8px;"><code>// ✅ To&#x27;g&#x27;ri
+const path = bfs(grid, start, goal);
+if (path.length &gt; 1) {
+  enemy.cell = path[1];  // keyingi qadam
+}</code></pre>
+      </div>
+    </div>
+    <div class="cards-grid" style="grid-template-columns:1fr 1fr; gap:16px; margin-top:14px;">
+      <div class="box">
+        <div class="tag" data-ru="Блиц-контроль (30 сек)" data-en="30s Blitz Check">30s Blits-Nazorat</div>
+        <p data-ru="Вопрос: какую структуру использует BFS — стек или очередь? Ответ: очередь (queue)." data-en="Quick check: which data structure does BFS use — stack or queue? Answer: a queue.">Savol: BFS qaysi ma&#x27;lumot tuzilmasidan foydalanadi — stack yoki queue? Javob: queue (navbat).</p>
+      </div>
+      <div class="box">
+        <div class="tag" data-ru="Мост к уроку" data-en="Bridge to Topic">Yangi Darsga Ko'prik</div>
+        <p data-ru="На прошлом уроке мы сохраняли состояние. Теперь учимся принимать решение на его основе — выбирать путь." data-en="Last lesson we stored state. Now we learn to make decisions on top of it — choosing a path.">O&#x27;tgan darsda holatni saqladik. Endi shu holat ustida qaror qabul qilishni — yo&#x27;l tanlashni o&#x27;rganamiz.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: Dushman nima uchun devor oldida to'xtaydi? -->
+  <section class="slide" data-phase="Muammo|Проблема|Problem" data-time="10:00–13:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 1 · ПРОБЛЕМА СТЕНЫ" data-en="MODULE 1 · WALL PROBLEM">1-MODUL · DEVOR MUAMMOSI</span></div>
+    <h2 data-ru="Почему враг останавливается перед стеной?" data-en="Why does the enemy stop in front of a wall?">Dushman nima uchun devor oldida to'xtaydi?</h2>
+    <p class="lede" data-ru="Прямое направление не работает: герой по ту сторону, но между ними стена. Враг должен читать карту." data-en="Direct direction fails: the hero is on the other side, but a wall blocks the way. The enemy must read the map.">To'g'ri yo'nalish bunday emas: qahramon narigi tomonda, lekin orada devor bor. Dushman xaritani o'qishi kerak.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Проблема 1" data-en="Issue 1">Muammo 1</div><h3 data-ru="Стена" data-en="Wall">Devor</h3><p class="p" data-ru="`enemy.x += sign(...)` не видит стену — враг застревает в клетке." data-en="`enemy.x += sign(...)` ignores walls and the enemy gets stuck.">`enemy.x += sign(...)` devorni ko&#x27;rmaydi va dushman katakcha ichida qotadi.</p></div><div class="box"><div class="tag" data-ru="Проблема 2" data-en="Issue 2">Muammo 2</div><h3 data-ru="Обход" data-en="Detour">Aylanma yo&#x27;l</h3><p class="p" data-ru="Нужна не самая короткая прямая, а кратчайший обход стены." data-en="We need the shortest detour, not the shortest straight line.">Eng qisqa to&#x27;g&#x27;ri chiziq emas, balki devor atrofidagi eng qisqa yo&#x27;l kerak.</p></div><div class="box"><div class="tag" data-ru="Проблема 3" data-en="Issue 3">Muammo 3</div><h3 data-ru="Цикл" data-en="Loop">Sikl</h3><p class="p" data-ru="Неверный шаг заставляет врага колебаться между двумя клетками." data-en="A wrong step makes the enemy oscillate between two cells.">Noto&#x27;g&#x27;ri qadam dushmanni bir katakchada ikki tomonga tebratib qo&#x27;yadi.</p></div></div>
+  </section>
+
+  <!-- SLIDE 4: Har bir bo'sh katakcha — graf tuguni -->
+  <section class="slide" data-phase="Konsept|Концепт|Concept" data-time="13:00–16:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 2 · ЛАБИРИНТ = ГРАФ" data-en="MODULE 2 · MAZE = GRAPH">2-MODUL · LABIRINT = GRAF</span></div>
+    <h2 data-ru="Каждая пустая клетка — узел графа" data-en="Every empty cell is a graph node">Har bir bo'sh katakcha — graf tuguni</h2>
+    <p class="lede" data-ru="Узел связывают четыре соседа: вверх, вниз, влево, вправо. Если стена — связи нет." data-en="Four neighbours connect each node: up, down, left, right. A wall means no edge.">Tugunlarni to'rtta qo'shnisi bog'laydi: yuqori, past, chap, o'ng. Devor bo'lsa, bog'lanish yo'q.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Узел" data-en="Node">Tugun</div><h3 data-ru="Клетка" data-en="Cell">Katakcha</h3><pre class="code-block" style="margin-top:10px;"><code>const grid = [
+  [0,0,1,0],
+  [1,0,1,0],
+  [0,0,0,0]
+];
+// 0 = yo&#x27;l, 1 = devor</code></pre></div><div class="box"><div class="tag" data-ru="Соседи" data-en="Neighbours">Qo&#x27;shni</div><h3 data-ru="4 направления" data-en="4 directions">4 yo&#x27;nalish</h3><pre class="code-block" style="margin-top:10px;"><code>const DIRS = [
+  [0,-1], [0,1],
+  [-1,0], [1,0]
+];</code></pre></div><div class="box"><div class="tag" data-ru="Граница" data-en="Bounds">Cheklov</div><h3 data-ru="Внутри поля" data-en="Inside bounds">Maydon ichida</h3><pre class="code-block" style="margin-top:10px;"><code>if (y&lt;0 || y&gt;=rows ||
+    x&lt;0 || x&gt;=cols) continue;</code></pre></div></div>
+  </section>
+
+  <!-- SLIDE 5: BFS eng yaqin katakchalardan boshlab kengayadi -->
+  <section class="slide" data-phase="Mexanizm|Механизм|Mechanism" data-time="16:00–19:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 3 · ОЧЕРЕДЬ BFS" data-en="MODULE 3 · BFS QUEUE">3-MODUL · BFS NAVBATI</span></div>
+    <h2 data-ru="BFS расширяется от ближайших клеток" data-en="BFS expands from the nearest cells outward">BFS eng yaqin katakchalardan boshlab kengayadi</h2>
+    <p class="lede" data-ru="Очередь проверяет первым тот узел, который пришёл первым. Множество `visited` защищает от циклов." data-en="A queue checks the first arriving node first. A `visited` set prevents loops.">Navbat (queue) birinchi kelgan tugunni birinchi tekshiradi. `visited` to'plami siklni oldini oladi.</p>
+    <pre class="code-block" style="margin-top:10px;"><code>function bfs(grid, start, goal) {
+  const q = [start], seen = new Set([key(start)]);
+  const parent = new Map();
+  while (q.length) {
+    const cur = q.shift();          // FIFO
+    if (same(cur, goal)) return restore(parent, cur);
+    for (const n of neighbours(cur)) {
+      if (seen.has(key(n))) continue;
+      seen.add(key(n));
+      parent.set(key(n), cur);
+      q.push(n);
+    }
+  }
+  return [];
+}</code></pre>
+  </section>
+
+  <!-- SLIDE 6: A* maqsadga yaqin katakchani birinchi tanlaydi -->
+  <section class="slide" data-phase="Takomillashtirish|Совершенствование|Improvement" data-time="19:00–22:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 4 · ЭВРИСТИКА A*" data-en="MODULE 4 · A* HEURISTIC">4-MODUL · A* HEVRISTIKASI</span></div>
+    <h2 data-ru="A* выбирает сначала клетку ближе к цели" data-en="A* picks the cell closer to the goal first">A* maqsadga yaqin katakchani birinchi tanlaydi</h2>
+    <p class="lede" data-ru="`f = g + h`: g — расстояние от старта, h — оценка до цели (Манхэттен)." data-en="`f = g + h`: g is distance from start, h is the estimated distance to goal (Manhattan).">`f = g + h`: g — boshlang'ichdan uzoqlik, h — maqsadgacha taxminiy masofa (Manhattan).</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="g" data-en="g">g</div><h3 data-ru="Пройденный путь" data-en="Steps taken">Bosib o&#x27;tilgan yo&#x27;l</h3><pre class="code-block" style="margin-top:10px;"><code>g = parent.g + 1;
+// har qadam +1</code></pre></div><div class="box"><div class="tag" data-ru="h" data-en="h">h</div><h3 data-ru="Манхэттенское расстояние" data-en="Manhattan distance">Manhattan masofasi</h3><pre class="code-block" style="margin-top:10px;"><code>h = Math.abs(x-gx) +
+    Math.abs(y-gy);</code></pre></div><div class="box"><div class="tag" data-ru="f" data-en="f">f</div><h3 data-ru="Оценка выбора" data-en="Priority score">Tanlov balli</h3><pre class="code-block" style="margin-top:10px;"><code>f = g + h;
+// eng kichik f birinchi</code></pre></div></div>
+  </section>
+
+  <!-- SLIDE 7: Ikkisi ham eng qisqa yo'lni topadi — farq tezlikda -->
+  <section class="slide" data-phase="Taqqoslash|Сравнение|Comparison" data-time="22:00–25:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 5 · ДВА АЛГОРИТМА" data-en="MODULE 5 · TWO ALGORITHMS">5-MODUL · IKKI ALGORITM</span></div>
+    <h2 data-ru="Оба находят кратчайший путь — разница в скорости" data-en="Both find the shortest path — the difference is speed">Ikkisi ham eng qisqa yo'lni topadi — farq tezlikda</h2>
+    <p class="lede" data-ru="BFS расширяется во все стороны одинаково. A* стремится к цели и раскрывает меньше клеток." data-en="BFS expands evenly in all directions. A* aims at the goal and expands fewer cells.">BFS hamma yo'nalishga teng kengayadi. A* esa maqsad tomonga intiladi va kamroq katakchani ochadi.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box" style="border-left:4px solid var(--accent);"><div class="tag" data-ru="BFS" data-en="BFS">BFS</div><h3 data-ru="Широко, но просто" data-en="Broad but simple">Keng, lekin sodda</h3><ul style="margin-left:18px; line-height:1.7;"><li data-ru="Всегда кратчайший путь." data-en="Always the shortest path.">Har doim eng qisqa yo&#x27;l.</li><li data-ru="Проверяется много клеток." data-en="Many cells are checked.">Ko&#x27;p katakcha tekshiriladi.</li><li data-ru="Очередь — простой массив." data-en="Queue is a simple array.">Navbat — oddiy massiv.</li></ul></div><div class="box" style="border-left:4px solid var(--green);"><div class="tag" data-ru="A*" data-en="A*">A*</div><h3 data-ru="Целевой и быстрый" data-en="Goal-directed and fast">Maqsadli va tez</h3><ul style="margin-left:18px; line-height:1.7;"><li data-ru="Эвристика направляет поиск." data-en="Heuristic guides the search.">Hevristika yo&#x27;lni yo&#x27;naltiradi.</li><li data-ru="Раскрывается меньше клеток." data-en="Fewer cells expanded.">Kam katakcha ochiladi.</li><li data-ru="Нужна priority queue." data-en="Needs a priority queue.">Priority queue kerak.</li></ul></div></div>
+  </section>
+
+  <!-- SLIDE 8: Uchta himoya dushmanni tuzoqqa tushirmaydi -->
+  <section class="slide" data-phase="Xavfsizlik|Безопасность|Safety" data-time="25:00–28:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 6 · СЛОИ ЗАЩИТЫ" data-en="MODULE 6 · SAFETY GUARDS">6-MODUL · HIMOYA QATLAMLARI</span></div>
+    <h2 data-ru="Три защиты не дают врагу застрять" data-en="Three guards keep the enemy out of traps">Uchta himoya dushmanni tuzoqqa tushirmaydi</h2>
+    <p class="lede" data-ru="Выход за границы, циклы и слишком длинный путь — частые проблемы движка лабиринта." data-en="Out-of-bounds access, loops and excessively long paths are common maze-engine bugs.">Chegaradan chiqish, sikl va juda uzun yo'l — labirint dvigatelining eng ko'p uchraydigan muammolari.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Правило 1" data-en="Rule 1">Qoida 1</div><h3 data-ru="Проверь границы" data-en="Check bounds">Chegarani tekshir</h3><pre class="code-block" style="margin-top:10px;"><code>if (ny&lt;0||ny&gt;=R||nx&lt;0||nx&gt;=C)
+  continue;</code></pre></div><div class="box"><div class="tag" data-ru="Правило 2" data-en="Rule 2">Qoida 2</div><h3 data-ru="Множество visited" data-en="Visited set">Visited to&#x27;plami</h3><pre class="code-block" style="margin-top:10px;"><code>if (seen.has(k)) continue;
+seen.add(k);</code></pre></div><div class="box"><div class="tag" data-ru="Правило 3" data-en="Rule 3">Qoida 3</div><h3 data-ru="Лимит шагов" data-en="Step limit">Qadam limiti</h3><pre class="code-block" style="margin-top:10px;"><code>if (steps &gt; 200) return [];
+// siklga qarshi sigorta</code></pre></div></div>
+  </section>
+
+  <!-- SLIDE 9: AI dan pathfinding yozdirsangiz, 5 qismni bering -->
+  <section class="slide" data-phase="Amaliyot|Практика|Practice" data-time="28:00–31:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 7 · ПРОМПТ ИЗ 5 ЧАСТЕЙ" data-en="MODULE 7 · 5-PART PROMPT">7-MODUL · 5 QISIMLI PROMPT</span></div>
+    <h2 data-ru="Просите ИИ написать поиск пути — дайте 5 частей" data-en="Ask AI for pathfinding code using a 5-part prompt">AI dan pathfinding yozdirsangiz, 5 qismni bering</h2>
+    <p class="lede" data-ru="Роль, цель, правила, пример и ограничение — тогда алгоритм будет верным и измеряемым." data-en="Role, goal, rules, example and constraint — then the algorithm is correct and measurable.">Rol, maqsad, qoidalar, namuna va cheklov — shunda algoritm to'g'ri va o'lchanadigan bo'ladi.</p>
+    <ol style="margin-left:18px; line-height:1.7;"><li data-ru="Роль: «ты инженер игрового ИИ»." data-en="Role: &#x27;You are a game AI engineer&#x27;.">Rol: «Sen o&#x27;yin AI muhandisisisan».</li><li data-ru="Цель: кратчайший путь в сетке со стенами." data-en="Goal: shortest path through a walled grid.">Maqsad: devorli katakchali labirint eng qisqa yo&#x27;lni topish.</li><li data-ru="Правила: только 4 соседа, visited и проверка границ." data-en="Rules: 4 neighbours only, visited and bounds checks.">Qoidalar: faqat 4 qo&#x27;shni, visited va chegara tekshiruvi.</li><li data-ru="Пример: `f = g + Math.abs(dx) + Math.abs(dy)`." data-en="Example: `f = g + Math.abs(dx) + Math.abs(dy)`.">Namuna: `f = g + Math.abs(dx) + Math.abs(dy)`.</li><li data-ru="Ограничение: больше 200 шагов — вернуть пустой массив." data-en="Constraint: return an empty array past 200 steps.">Cheklov: 200 qadamdan ortiq bo&#x27;lsa, bo&#x27;sh massiv qaytarish.</li></ol>
+  </section>
+
+  <!-- SLIDE 10: Dushman endi devorni ko'radi va yo'l tanlaydi -->
+  <section class="slide" data-phase="Refleksiya|Рефлексия|Reflection" data-time="31:00–35:00">
+    <div class="eyebrow"><span class="t" data-ru="МОДУЛЬ 8 · ИТОГИ" data-en="MODULE 8 · RECAP">8-MODUL · XULOSA</span></div>
+    <h2 data-ru="Враг теперь видит стену и выбирает путь" data-en="The enemy now sees walls and chooses a path">Dushman endi devorni ko'radi va yo'l tanlaydi</h2>
+    <p class="lede" data-ru="Состояние — это карта, алгоритм — решение. Вместе они создают умного врага." data-en="State is the map; the algorithm is the decision. Together they create a smart enemy.">Holat — bu xarita, algoritm esa qaror. Ikkisi birgalikda aqlli dushman yaratadi.</p>
+    <div class="cards-grid" style="grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px;"><div class="box"><div class="tag" data-ru="Запомните" data-en="Remember">Eslab qoling</div><h3 data-ru="BFS = очередь, A* = g + h" data-en="BFS = queue, A* = g + h">BFS = queue, A* = g + h</h3><p class="p" data-ru="BFS расширяется очередью, A* стремится к цели через эвристику. Оба требуют `visited`." data-en="BFS expands with a queue; A* aims at the goal via heuristic. Both require `visited`.">BFS navbat bilan kengayadi, A* esa evristika bilan maqsadga intiladi. Ikkisi ham `visited` talab qiladi.</p></div><div class="box"><div class="tag" data-ru="Следующий шаг" data-en="Next step">Keyingi qadam</div><h3 data-ru="Патруль → Погоня" data-en="Patrol → Chase">Patrul → Quvish</h3><p class="p" data-ru="Сначала враг патрулирует, увидев героя — переходит к погоне. Проверите это в студии." data-en="The enemy patrols first, then switches to chase when it spots the hero. Test it in the studio.">Dushman avval patrul qiladi, qahramonni ko&#x27;rgach quvishga o&#x27;tadi — buni studiyada sinaysiz.</p></div></div>
+  </section>
+
+  <!-- SLIDE QUIZ -->
+  <section class="slide" data-phase="Interaktiv Test|Тест|Interactive Quiz" data-time="40:00–50:00">
+    <div class="eyebrow"><span class="t" data-ru="КИБЕР-ТЕСТ · ПРОВЕРКА ПОНИМАНИЯ" data-en="CYBER QUIZ · KNOWLEDGE CHECK">KIBER-TEST · BILIMNI TEKSHIRISH</span></div>
+    <h2 data-ru="Лабиринт 20×20. BFS раскрыл 210 клеток, A* — 38. Оба нашли одинаковый путь. Что верно?" data-en="A 20×20 maze: BFS expanded 210 cells, A* expanded 38. Both found the same path. What is correct?">Labirint 20×20. BFS 210 katakchani ochdi, A* — 38 tasini. Ikkisi ham bir xil yo&#x27;l topdi. Nima to&#x27;g&#x27;ri?</h2>
+    <div class="quiz-box">
+      <div class="quiz-options">
+        <button type="button" class="quiz-opt" onclick="checkQuiz(this, false)" data-ru="A* нашёл неверный путь — он должен быть кратчайшим" data-en="A* found a wrong path — it must be shortest">A* noto&#x27;g&#x27;ri yo&#x27;l topdi — qisqa bo&#x27;lishi shart emas</button><button type="button" class="quiz-opt" onclick="checkQuiz(this, true)" data-ru="Оба пути кратчайшие; A* раскрыл меньше клеток благодаря эвристике" data-en="Both are shortest; A* expanded fewer cells thanks to the heuristic">Ikkisi ham eng qisqa; A* hevristika tufayli kamroq katakcha ochdi</button><button type="button" class="quiz-opt" onclick="checkQuiz(this, false)" data-ru="BFS всегда быстрее A*" data-en="BFS is always faster than A*">BFS doimo A* dan tezroq</button>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+        <button type="button" class="fix-btn" onclick="toggleReveal(this)" data-ru="Показать решение / Fix" data-en="Reveal Solution / Fix">Yechimni ko'rish / Fix</button>
+      </div>
+      <div class="quiz-reveal">
+        <p data-ru="Правильный ответ: B! Манхэттенская эвристика направляет поиск к цели, поэтому A* проверяет меньше узлов, но путь остаётся кратчайшим." data-en="Correct answer: B! The Manhattan heuristic steers the search toward the goal, so A* checks fewer nodes while the path stays shortest.">To&#x27;g&#x27;ri javob: B! Manhattan hevristika maqsad tomonga yo&#x27;naltiradi, shuning uchun A* kamroq tugun tekshiradi — lekin yo&#x27;l eng qisqa bo&#x27;lib qoladi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE PRACTICE -->
+  <section class="slide" data-phase="Amaliyot|Практика|Hands-on Lab" data-time="50:00–75:00">
+    <div class="eyebrow"><span class="t" data-ru="ПРАКТИЧЕСКАЯ АРЕНА" data-en="HANDS-ON ARENA">AMALIY ARENA</span></div>
+    <h2 data-ru="Практика: Арена поиска пути" data-en="Hands-on Arena: Pathfinding Maze Arena">Amaliy Arena: Pathfinding Labirint Arena</h2>
+    <p class="lede" data-ru="Запустите BFS и A* в разных лабиринтах и сравните число раскрытых узлов." data-en="Run BFS and A* on different mazes and compare the expanded-node counts.">Turli labirintlarda BFS va A* ni ishga tushiring, ochilgan tugunlar sonini solishtiring.</p>
+    <div class="timer-row">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-3);" data-ru="ТАЙМЕР АРЕНЫ" data-en="ARENA TIMER">ARENA TAYMERI</div>
+        <div class="timer-big" id="timerTxt">25:00</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" class="fix-btn" id="timerBtn" onclick="toggleTimer()" data-ru="Старт / Пауза" data-en="Start / Pause">Taymer: Boshlash / To'xtatish</button>
+        <a href="studio/index.html" target="_blank" class="fix-btn" style="text-decoration:none; background:var(--green);" data-ru="Открыть Интерактивный Проект →" data-en="Launch Interactive Project →">Interaktiv Loyihani Ochish →</a>
+      </div>
+    </div>
+    <div class="box" style="margin-top:16px;">
+      <h3 data-ru="Пошаговый план лаборатории" data-en="Step-by-step Lab Checklist">Amaliyot Bosqichlari</h3>
+      <ol style="margin-left:20px; line-height:1.7;">
+        <li data-ru="Выберите лабиринт и отметьте стартовую клетку врага." data-en="Pick a maze and mark the enemy&#x27;s starting cell.">Labirintni tanlang va dushman boshlang&#x27;ich katakchasini belgilang.</li><li data-ru="Запустите BFS и запишите длину пути и число раскрытых узлов." data-en="Run BFS and record the path length and expanded nodes.">BFS ni ishga tushirib, yo&#x27;l uzunligi va ochilgan tugunlarni yozing.</li><li data-ru="Переключитесь на A* и сравните: путь тот же, узлов меньше." data-en="Switch to A* and compare: same path, fewer nodes.">A* ga o&#x27;tib, natijani solishtiring: yo&#x27;l bir xil, tugunlar kamroq.</li><li data-ru="Добавьте стену и проверьте, что алгоритм находит путь заново." data-en="Add a wall and verify the algorithm recomputes the path.">Devor qo&#x27;shib, algoritmning qayta yo&#x27;l topishini tekshiring.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SLIDE HOMEWORK (3-TIER RUBRIC) -->
+  <section class="slide" data-phase="Uy vazifasi|Домашнее задание|Homework" data-time="75:00–80:00">
+    <div class="eyebrow"><span class="t" data-ru="10-БАЛЛЬНАЯ СИСТЕМА · 3 УРОВНЯ" data-en="10-POINT RUBRIC · 3 TIERS">10 BALLIK MEZON · 3 BOSQICH</span></div>
+    <h2 data-ru="Mustaqil Vazifa va Baholash Standarti" data-en="Independent Homework and Assessment Standards">Mustaqil Vazifa va 10 Ballik Baholash Standarti</h2>
+    <div class="cards-grid">
+      <div class="box">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">1-Bosqich · 4 Ball</div>
+        <h3 data-ru="База / Синтаксис" data-en="Base / Syntax">Baza va Sintaksis</h3>
+        <p data-ru="1-й уровень (4 балла): Безошибочно напишите `bfs(grid, start, goal)` с очередью и `visited`." data-en="Tier 1 (4 pts): Write `bfs(grid, start, goal)` with a queue and `visited`, error-free.">1-Daraja (4 ball): `bfs(grid, start, goal)` funksiyasini navbat va `visited` bilan xatolarsiz yozing.</p>
+      </div>
+      <div class="box">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="4 балла" data-en="4 points">2-Bosqich · 4 Ball</div>
+        <h3 data-ru="Инженерия / Проект" data-en="Engineering / Project">Amaliy Loyiha</h3>
+        <p data-ru="2-й уровень (4 балла): Добавьте `f = g + h` (Манхэттен) для A* и посчитайте раскрытые узлы." data-en="Tier 2 (4 pts): Add `f = g + h` (Manhattan) for A* and count expanded nodes.">2-Daraja (4 ball): A* uchun `f = g + h` (Manhattan) qo'shing va ochilgan tugunlar sonini hisoblang.</p>
+      </div>
+      <div class="box">
+        <div class="tag" style="color:var(--accent-ink);" data-ru="2 балла" data-en="2 points">3-Bosqich · 2 Ball</div>
+        <h3 data-ru="Кибер-Вызов / Защита" data-en="Cyber Challenge">Kiber-Chaqiruv</h3>
+        <p data-ru="3-й уровень (2 балла): Добавьте проверку границ, циклов и лимит 200 шагов; при отсутствии пути верните пустой массив." data-en="Tier 3 (2 pts): Add bounds, loop and 200-step guards; return an empty array when no path exists.">3-Daraja (2 ball): Chegara, sikl va 200 qadamlik limitni qo'shing; yo'l yo'q bo'lganda bo'sh massiv qaytaring.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px;">
+      <p data-ru="Интерактивное выполнение доступно в файле vazifa.html (с автосохранением в LocalStorage) или в печатном листе varaqa.html." data-en="Interactive completion available in vazifa.html (with LocalStorage auto-save) or printable varaqa.html.">Topshiriqni <b>vazifa.html</b> ilovasida (LocalStorage avto-saqlash bilan) yoki <b>varaqa.html</b> qog'oz varaqasida topshirishingiz mumkin.</p>
+    </div>
+  </section>
+</div><!-- /stage -->
+
+<!-- ============================================================
+     BOTTOM-RIGHT FLOATING GLASS DOCK
+     ============================================================ -->
+<div class="floating-dock">
+  <button class="dock-btn nav-btn" onclick="prevSlide()" title="Oldingi slayd (←)" data-title-ru="Предыдущий слайд (←)" data-title-en="Previous slide (←)" aria-label="Oldingi slayd">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <button class="dock-btn nav-btn" onclick="nextSlide()" title="Keyingi slayd (→)" data-title-ru="Следующий слайд (→)" data-title-en="Next slide (→)" aria-label="Keyingi slayd">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <span style="width:1px; height:16px; background:var(--rule); margin:0 2px;"></span>
+  <button class="dock-btn lang-btn is-active" data-lang="uz" onclick="setLang('uz')">UZ</button>
+  <button class="dock-btn lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
+  <button class="dock-btn lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+  <span style="width:1px; height:16px; background:var(--rule); margin:0 2px;"></span>
+  <button class="dock-btn" onclick="adjustScale(-0.1)" title="Masshtabni kichraytirish (-)" data-title-ru="Уменьшить масштаб (-)" data-title-en="Zoom out (-)" aria-label="Masshtabni kichraytirish">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+  <button class="dock-btn scale-label-btn" onclick="cycleScale()" title="Masshtabni o'zgartirish yoki tiklash (0)" data-title-ru="Сменить или сбросить масштаб (0)" data-title-en="Cycle or reset scale (0)" aria-label="Masshtab">
+    <span id="scaleLabel">100%</span>
+  </button>
+  <button class="dock-btn" onclick="adjustScale(0.1)" title="Masshtabni kattalashtirish (+)" data-title-ru="Увеличить масштаб (+)" data-title-en="Zoom in (+)" aria-label="Masshtabni kattalashtirish">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+  <span style="width:1px; height:16px; background:var(--rule); margin:0 2px;"></span>
+  <button class="dock-btn" onclick="toggleTheme()" title="Mavzuni almashtirish" data-title-ru="Сменить тему" data-title-en="Toggle Theme" aria-label="Mavzu">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleNotes()" title="O'qituvchi izohlari (N)" data-title-ru="Заметки преподавателя (N)" data-title-en="Teacher Notes (N)" aria-label="Izohlar">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleHelp()" title="Klavishlar yordami (?)" data-title-ru="Справка клавиш (?)" data-title-en="Keyboard Help (?)" aria-label="Yordam">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="10.01" y2="8"/><line x1="14" y1="8" x2="14.01" y2="8"/><line x1="18" y1="8" x2="18.01" y2="8"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="18" y1="12" x2="18.01" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/></svg>
+  </button>
+</div>
+
+<!-- ============================================================
+     TEACHER NOTES DRAWER
+     ============================================================ -->
+<div class="notes-drawer" id="notesDrawer">
+  <div class="notes-head">
+    <div class="notes-title" data-ru="Конспект Преподавателя и Методика" data-en="Teacher Lesson Notes">O'qituvchi Konspekti va Metodika</div>
+    <button class="dock-btn" onclick="toggleNotes()">✕</button>
+  </div>
+  <div class="notes-content" id="notesContent">
+    <!-- Dynamically loaded per slide -->
+  </div>
+</div>
+
+<!-- ============================================================
+     KEYBOARD HELP MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="helpModal" onclick="if(event.target===this) toggleHelp()">
+  <div class="modal-card">
+    <h3 data-ru="Горячие Клавиши и Навигация" data-en="Keyboard & Touch Navigation">Klaviatura va Boshqaruv Qisqa Yo'llari</h3>
+    <div class="help-grid">
+      <div><kbd>→</kbd> / <kbd>Space</kbd></div>
+      <div data-ru="Следующий слайд" data-en="Next slide">Keyingi slayd</div>
+      <div><kbd>←</kbd></div>
+      <div data-ru="Предыдущий слайд" data-en="Previous slide">Oldingi slayd</div>
+      <div><kbd>L</kbd></div>
+      <div data-ru="Переключение языка (UZ → RU → EN)" data-en="Cycle languages (UZ → RU → EN)">Tilni almashtirish (UZ → RU → EN)</div>
+      <div><kbd>T</kbd></div>
+      <div data-ru="Светлая / Темная тема" data-en="Toggle dark / light theme">Yorug' / Qorong'i mavzu</div>
+      <div><kbd>N</kbd></div>
+      <div data-ru="Методические заметки преподавателя" data-en="Toggle teacher lesson notes">O'qituvchi metodik izohlari</div>
+      <div><kbd>?</kbd></div>
+      <div data-ru="Справка горячих клавиш" data-en="Open this shortcut guide">Ushbu yordam panelini ochish</div>
+      <div><kbd>Esc</kbd></div>
+      <div data-ru="Закрыть панель или окно" data-en="Close modal or drawer">Izoh yoki oynani yopish</div>
+      <div><kbd>+</kbd> / <kbd>-</kbd> / <kbd>0</kbd></div>
+      <div data-ru="Масштаб (увеличить / уменьшить / 100%)" data-en="Presentation scale (zoom in / zoom out / reset)">Prezentatsiya masshtabi (kattalashtirish / kichraytirish / 100%)</div>
+    </div>
+    <p style="font-size:13px; color:var(--ink-3);" data-ru="💡 На смартбордах: Смахивайте пальцем вправо/влево для навигации. Масштабируйте двумя пальцами (pinch-to-zoom) или кнопками в правом нижнем углу." data-en="💡 Touch Smartboards: Swipe horizontally to navigate. Pinch with two fingers (pinch-to-zoom) or use dock buttons to scale.">💡 Sensorli doskalarda: Slaydlar orasida o'tish uchun barmog'ingiz bilan suring. Masshtabni ikki barmoq bilan (pinch-to-zoom) yoki o'ng pastdagi tugmalar bilan o'zgartiring.</p>
+  </div>
+</div>
+
+<!-- ============================================================
+     CANONICAL JAVASCRIPT CONTROLLER (100% Battle-Tested)
+     ============================================================ -->
+<script>
+var slides = document.querySelectorAll(".slide");
+var total = slides.length;
+var currentLang = "uz";
+document.getElementById("totalSlides").textContent = total;
+
+// URL Query Parameter & Hash Navigation Engine (?slide=X or #X)
+function getSlideFromURL() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var slideParam = params.get("slide") || params.get("p");
+    if (slideParam) {
+      var n = parseInt(slideParam, 10);
+      if (!isNaN(n) && n >= 1 && n <= total) return n - 1;
+    }
+    var hash = window.location.hash || "";
+    var match = hash.match(/(?:#|#slide-)(\d+)/);
+    if (match) {
+      var hn = parseInt(match[1], 10);
+      if (!isNaN(hn) && hn >= 1 && hn <= total) return hn - 1;
+    }
+    var sess = sessionStorage.getItem("target_session_slide_" + window.location.pathname);
+    if (sess) {
+      var sn = parseInt(sess, 10);
+      if (!isNaN(sn) && sn >= 0 && sn < total) return sn;
+    }
+  } catch(e) {}
+  return 0;
+}
+
+function syncSlideToURL(push) {
+  try {
+    sessionStorage.setItem("target_session_slide_" + window.location.pathname, currentSlide.toString());
+    var url = new URL(window.location.href);
+    url.searchParams.set("slide", currentSlide + 1);
+    if (push) {
+      history.pushState({ slide: currentSlide }, "", url.toString());
+    } else {
+      history.replaceState({ slide: currentSlide }, "", url.toString());
+    }
+  } catch(e) {}
+}
+
+var currentSlide = getSlideFromURL();
+
+var TITLES = {
+  "uz": "39-dars: Aqlli Dushman va Pathfinding: BFS / A* Labirint Dvigateli",
+  "ru": "Урок 39: Умный враг и Pathfinding: лабиринтный движок BFS / A*",
+  "en": "Lesson 39: Smart Enemy & Pathfinding: BFS / A* Maze Engine"
+};
+
+var NOTES = {
+  "uz": [
+    [
+      "Titul va missiya",
+      "Dars mavzusi va yakuniy natijani e'lon qiling.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Uy vazifasi tahlili",
+      "Pitfall va oltin yechimni yonma-yon ko'rsating; 30s blits o'tkazing.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Dushman nima uchun devor oldida to'xtaydi?",
+      "To'g'ri yo'nalish bunday emas: qahramon narigi tomonda, lekin orada devor bor. Dushman xaritani o'qishi kerak.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Har bir bo'sh katakcha — graf tuguni",
+      "Tugunlarni to'rtta qo'shnisi bog'laydi: yuqori, past, chap, o'ng. Devor bo'lsa, bog'lanish yo'q.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "BFS eng yaqin katakchalardan boshlab kengayadi",
+      "Navbat (queue) birinchi kelgan tugunni birinchi tekshiradi. `visited` to'plami siklni oldini oladi.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "A* maqsadga yaqin katakchani birinchi tanlaydi",
+      "`f = g + h`: g — boshlang'ichdan uzoqlik, h — maqsadgacha taxminiy masofa (Manhattan).",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Ikkisi ham eng qisqa yo'lni topadi — farq tezlikda",
+      "BFS hamma yo'nalishga teng kengayadi. A* esa maqsad tomonga intiladi va kamroq katakchani ochadi.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Uchta himoya dushmanni tuzoqqa tushirmaydi",
+      "Chegaradan chiqish, sikl va juda uzun yo'l — labirint dvigatelining eng ko'p uchraydigan muammolari.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "AI dan pathfinding yozdirsangiz, 5 qismni bering",
+      "Rol, maqsad, qoidalar, namuna va cheklov — shunda algoritm to'g'ri va o'lchanadigan bo'ladi.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Dushman endi devorni ko'radi va yo'l tanlaydi",
+      "Holat — bu xarita, algoritm esa qaror. Ikkisi birgalikda aqlli dushman yaratadi.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Interaktiv kiber-test",
+      "Savolni o'qing, noto'g'ri javoblarni ham tahlil qiling.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Amaliy arena",
+      "Taymer ni ishga tushiring; o'quvchilar mustaqil bajaradi.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ],
+    [
+      "Uy vazifasi",
+      "3 bosqichli 10 ballik mezonni tushuntiring.",
+      "Doskada namunani bajaring va o'quvchilardan natijani o'qib berishlarini so'rang."
+    ]
+  ],
+  "ru": [
+    [
+      "Титул и миссия",
+      "Объявите тему и ожидаемый результат.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Разбор Д/З",
+      "Покажите ошибку и эталон рядом; проведите 30-секундный блиц.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Почему враг останавливается перед стеной?",
+      "Прямое направление не работает: герой по ту сторону, но между ними стена. Враг должен читать карту.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Каждая пустая клетка — узел графа",
+      "Узел связывают четыре соседа: вверх, вниз, влево, вправо. Если стена — связи нет.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "BFS расширяется от ближайших клеток",
+      "Очередь проверяет первым тот узел, который пришёл первым. Множество `visited` защищает от циклов.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "A* выбирает сначала клетку ближе к цели",
+      "`f = g + h`: g — расстояние от старта, h — оценка до цели (Манхэттен).",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Оба находят кратчайший путь — разница в скорости",
+      "BFS расширяется во все стороны одинаково. A* стремится к цели и раскрывает меньше клеток.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Три защиты не дают врагу застрять",
+      "Выход за границы, циклы и слишком длинный путь — частые проблемы движка лабиринта.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Просите ИИ написать поиск пути — дайте 5 частей",
+      "Роль, цель, правила, пример и ограничение — тогда алгоритм будет верным и измеряемым.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Враг теперь видит стену и выбирает путь",
+      "Состояние — это карта, алгоритм — решение. Вместе они создают умного врага.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Интерактивный тест",
+      "Зачитайте вопрос и разберите неверные варианты.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Практическая арена",
+      "Запустите таймер; ученики работают самостоятельно.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ],
+    [
+      "Домашнее задание",
+      "Объясните трёхуровневый критерий на 10 баллов.",
+      "Продемонстрируйте пример на доске и попросите учеников озвучить результат."
+    ]
+  ],
+  "en": [
+    [
+      "Title and mission",
+      "Announce the topic and the expected deliverable.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Homework review",
+      "Show the pitfall next to the golden standard; run a 30s blitz.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Why does the enemy stop in front of a wall?",
+      "Direct direction fails: the hero is on the other side, but a wall blocks the way. The enemy must read the map.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Every empty cell is a graph node",
+      "Four neighbours connect each node: up, down, left, right. A wall means no edge.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "BFS expands from the nearest cells outward",
+      "A queue checks the first arriving node first. A `visited` set prevents loops.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "A* picks the cell closer to the goal first",
+      "`f = g + h`: g is distance from start, h is the estimated distance to goal (Manhattan).",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Both find the shortest path — the difference is speed",
+      "BFS expands evenly in all directions. A* aims at the goal and expands fewer cells.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Three guards keep the enemy out of traps",
+      "Out-of-bounds access, loops and excessively long paths are common maze-engine bugs.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Ask AI for pathfinding code using a 5-part prompt",
+      "Role, goal, rules, example and constraint — then the algorithm is correct and measurable.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "The enemy now sees walls and chooses a path",
+      "State is the map; the algorithm is the decision. Together they create a smart enemy.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Interactive quiz",
+      "Read the question and discuss why distractors are wrong.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Hands-on arena",
+      "Start the timer; students work independently.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ],
+    [
+      "Homework",
+      "Explain the three-tier 10-point rubric.",
+      "Demonstrate the example on the board and ask students to read back the result."
+    ]
+  ]
+};
+
+function updateSlide(skipSync) {
+  slides.forEach(function(s, idx) {
+    s.classList.toggle("is-on", idx === currentSlide);
+  });
+  document.getElementById("currSlide").textContent = currentSlide + 1;
+  
+  var activeSlide = slides[currentSlide];
+  var phaseData = activeSlide.getAttribute("data-phase") || "Dars|Урок|Lesson";
+  var parts = phaseData.split("|");
+  var phaseText = currentLang === "ru" ? (parts[1] || parts[0]) : (currentLang === "en" ? (parts[2] || parts[0]) : parts[0]);
+  document.getElementById("phasePill").textContent = phaseText;
+
+  var noteList = NOTES[currentLang] || NOTES.uz;
+  var triplet = noteList[currentSlide] || ["Izoh", "", ""];
+  document.getElementById("notesContent").innerHTML = "<b>" + triplet[0] + "</b><p style='margin:6px 0;'>“" + triplet[1] + "”</p><small style='color:var(--accent); font-weight:700;'>" + triplet[2] + "</small>";
+
+  if (!skipSync) {
+    syncSlideToURL(false);
+  }
+}
+
+function nextSlide() {
+  if (currentSlide < total - 1) {
+    currentSlide++;
+    syncSlideToURL(true);
+    updateSlide(true);
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 0) {
+    currentSlide--;
+    syncSlideToURL(true);
+    updateSlide(true);
+  }
+}
+
+function goToSlide(n) {
+  if (n >= 0 && n < total && n !== currentSlide) {
+    currentSlide = n;
+    syncSlideToURL(true);
+    updateSlide(true);
+  }
+}
+
+window.addEventListener("popstate", function(e) {
+  var target = getSlideFromURL();
+  if (target !== currentSlide) {
+    currentSlide = target;
+    updateSlide(true);
+  }
+});
+
+window.addEventListener("hashchange", function() {
+  var target = getSlideFromURL();
+  if (target !== currentSlide) {
+    currentSlide = target;
+    updateSlide(true);
+  }
+});
+
+// In-Place i18n Engine (Zero-Blank Fallback Guarantee)
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.setAttribute("lang", lang);
+  document.querySelectorAll(".lang-btn").forEach(function(btn) {
+    btn.classList.toggle("is-active", btn.getAttribute("data-lang") === lang);
+  });
+  
+  var attr = "data-" + lang;
+  var titleAttr = "data-title-" + lang;
+
+  var translatable = document.querySelectorAll("[data-ru], [data-en]");
+  translatable.forEach(function(el) {
+    var isSvgText = (el.tagName && el.tagName.toLowerCase() === "text");
+    if (!el.hasAttribute("data-uz-orig")) {
+      el.setAttribute("data-uz-orig", isSvgText ? el.textContent : el.innerHTML);
+    }
+    var targetVal = (lang === "uz") ? el.getAttribute("data-uz-orig") : (el.getAttribute(attr) || el.getAttribute("data-uz-orig"));
+    if (isSvgText) {
+      el.textContent = targetVal;
+    } else {
+      el.innerHTML = targetVal;
+    }
+  });
+
+  // Also update titles for tooltips
+  var titleElements = document.querySelectorAll("[data-title-ru], [data-title-en]");
+  titleElements.forEach(function(el) {
+    if (!el.hasAttribute("data-title-uz-orig")) {
+      el.setAttribute("data-title-uz-orig", el.getAttribute("title") || "");
+    }
+    if (lang === "uz") {
+      el.setAttribute("title", el.getAttribute("data-title-uz-orig"));
+    } else {
+      var tVal = el.getAttribute(titleAttr);
+      el.setAttribute("title", tVal ? tVal : el.getAttribute("data-title-uz-orig"));
+    }
+  });
+
+  updateSlide(true);
+  try { localStorage.setItem("target_lang", lang); } catch(e) {}
+}
+
+function toggleTheme() {
+  var cur = document.documentElement.getAttribute("data-theme") || "light";
+  var next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("target_theme", next); } catch(e) {}
+}
+
+function toggleNotes() {
+  document.getElementById("notesDrawer").classList.toggle("open");
+}
+
+function toggleHelp() {
+  document.getElementById("helpModal").classList.toggle("open");
+}
+
+// Interactive Quiz Logic
+function checkQuiz(btn, isCorrect) {
+  var parent = btn.parentElement;
+  parent.querySelectorAll(".quiz-opt").forEach(function(opt) {
+    opt.classList.remove("correct", "wrong");
+  });
+  if (isCorrect) {
+    btn.classList.add("correct");
+  } else {
+    btn.classList.add("wrong");
+  }
+}
+
+function toggleReveal(btn) {
+  var reveal = btn.nextElementSibling;
+  if (reveal.style.display === "block") {
+    reveal.style.display = "none";
+  } else {
+    reveal.style.display = "block";
+  }
+}
+
+// Practical Timer Logic
+var timerSeconds = 25 * 60;
+var timerInterval = null;
+function toggleTimer() {
+  var btn = document.getElementById("timerBtn");
+  var txt = document.getElementById("timerTxt");
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    btn.style.background = "var(--accent)";
+  } else {
+    btn.style.background = "var(--green)";
+    timerInterval = setInterval(function() {
+      if (timerSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        txt.textContent = "00:00 - Vaqt tugadi!";
+        return;
+      }
+      timerSeconds--;
+      var m = Math.floor(timerSeconds / 60);
+      var s = timerSeconds % 60;
+      txt.textContent = (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }, 1000);
+  }
+}
+
+// ============================================================
+// PRESENTATION SCALE CONTROLLER (Direct in-deck zoom & Smartboard pinch)
+// ============================================================
+var currentScale = 1.0;
+var MIN_SCALE = 0.6;
+var MAX_SCALE = 1.6;
+
+function setScale(scale) {
+  currentScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(scale * 100) / 100));
+  document.documentElement.style.setProperty("--deck-scale", currentScale);
+  var slidesList = document.querySelectorAll(".slide");
+  slidesList.forEach(function(s) {
+    s.style.zoom = currentScale;
+  });
+  var lbl = document.getElementById("scaleLabel");
+  if (lbl) {
+    lbl.textContent = Math.round(currentScale * 100) + "%";
+  }
+  try { localStorage.setItem("target_scale", currentScale.toString()); } catch(e) {}
+}
+
+function adjustScale(delta) {
+  var next = Math.round((currentScale + delta) * 10) / 10;
+  setScale(next);
+}
+
+function resetScale() {
+  setScale(1.0);
+}
+
+function cycleScale() {
+  var presets = [1.0, 1.15, 1.3, 1.5, 0.85];
+  var next = presets[0];
+  for (var i = 0; i < presets.length; i++) {
+    if (Math.abs(presets[i] - currentScale) < 0.05) {
+      next = presets[(i + 1) % presets.length];
+      break;
+    }
+  }
+  setScale(next);
+}
+
+// Keyboard Navigation
+document.addEventListener("keydown", function(e) {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+  else if (e.key === "l" || e.key === "L") {
+    var order = ["uz", "ru", "en"];
+    setLang(order[(order.indexOf(currentLang) + 1) % 3]);
+  } else if (e.key === "t" || e.key === "T") { toggleTheme(); }
+  else if (e.key === "n" || e.key === "N") { toggleNotes(); }
+  else if (e.key === "?" || e.key === "/") { toggleHelp(); }
+  else if (e.key === "+" || e.key === "=") { adjustScale(0.1); }
+  else if (e.key === "-" || e.key === "_") { adjustScale(-0.1); }
+  else if (e.key === "0") { resetScale(); }
+  else if ((e.altKey && (e.key === "s" || e.key === "S")) || (e.ctrlKey && e.shiftKey && (e.key === "s" || e.key === "S"))) {
+    e.preventDefault();
+    toggleTeacherSolutionMode();
+  }
+  else if (e.key === "Escape") {
+    document.getElementById("notesDrawer").classList.remove("open");
+    document.getElementById("helpModal").classList.remove("open");
+  }
+});
+
+// Touch / Swipe Navigation & Smartboard Pinch-to-Zoom
+var touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+var initialPinchDist = 0, pinchStartScale = 1.0;
+
+document.addEventListener("touchstart", function(e) {
+  if (e.touches && e.touches.length === 2) {
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    initialPinchDist = Math.hypot(dx, dy);
+    pinchStartScale = currentScale;
+  } else if (e.touches && e.touches.length === 1) {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+    touchStartTime = Date.now();
+  }
+}, { passive: true });
+
+document.addEventListener("touchmove", function(e) {
+  if (e.touches && e.touches.length === 2 && initialPinchDist > 0) {
+    var dx = e.touches[0].clientX - e.touches[1].clientX;
+    var dy = e.touches[0].clientY - e.touches[1].clientY;
+    var dist = Math.hypot(dx, dy);
+    var ratio = dist / initialPinchDist;
+    var targetScale = Math.round(pinchStartScale * ratio * 10) / 10;
+    if (Math.abs(targetScale - currentScale) >= 0.05) {
+      setScale(targetScale);
+    }
+  }
+}, { passive: true });
+
+document.addEventListener("touchend", function(e) {
+  if (e.touches && e.touches.length < 2) {
+    initialPinchDist = 0;
+  }
+  if (e.changedTouches && e.changedTouches.length === 1 && initialPinchDist === 0) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
+    var dt = Date.now() - touchStartTime;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3 && dt < 800) {
+      var target = e.target;
+      if (target.closest("input, textarea, select, button, .quiz-box, .code-snippet, .notes-drawer")) return;
+      if (dx < 0) { nextSlide(); } else { prevSlide(); }
+    }
+  }
+}, { passive: true });
+
+// ============================================================
+// SECRET TEACHER SOLUTION CONTROLLER (?sol=1, Alt+S, or Triple-Tap Counter)
+// ============================================================
+var counterTapCount = 0;
+var counterTapTimer = null;
+
+function handleCounterTap() {
+  counterTapCount++;
+  clearTimeout(counterTapTimer);
+  if (counterTapCount >= 3) {
+    counterTapCount = 0;
+    toggleTeacherSolutionMode();
+  } else {
+    counterTapTimer = setTimeout(function() { counterTapCount = 0; }, 700);
+  }
+}
+
+function checkTeacherSolutionMode() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var isTeacher = params.has("sol") || params.has("solution") || params.has("teacher") || params.get("mode") === "teacher";
+    if (!isTeacher && sessionStorage.getItem("target_teacher_mode") === "1") {
+      isTeacher = true;
+    }
+    if (isTeacher) {
+      document.documentElement.setAttribute("data-show-solutions", "true");
+    }
+  } catch(e) {}
+}
+
+function toggleTeacherSolutionMode() {
+  var cur = document.documentElement.getAttribute("data-show-solutions") === "true";
+  var next = !cur;
+  document.documentElement.setAttribute("data-show-solutions", next ? "true" : "false");
+  try {
+    sessionStorage.setItem("target_teacher_mode", next ? "1" : "0");
+    var url = new URL(window.location.href);
+    if (next) {
+      url.searchParams.set("sol", "1");
+    } else {
+      url.searchParams.delete("sol");
+      url.searchParams.delete("solution");
+      url.searchParams.delete("teacher");
+      url.searchParams.delete("mode");
+    }
+    history.replaceState(null, "", url.toString());
+  } catch(e) {}
+  showSolutionToast(next);
+}
+
+function showSolutionToast(active) {
+  var toast = document.getElementById("teacherToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "teacherToast";
+    toast.style.cssText = "position:fixed; top:20px; right:20px; z-index:99999; padding:10px 18px; border-radius:10px; font-family:'Manrope',sans-serif; font-size:12.5px; font-weight:800; box-shadow:0 8px 24px rgba(0,0,0,0.3); transition:all 0.3s ease; pointer-events:none;";
+    document.body.appendChild(toast);
+  }
+  if (active) {
+    toast.style.background = "#10B981";
+    toast.style.color = "#FFFFFF";
+    toast.textContent = currentLang === "ru" ? "🔓 Режим учителя: Решения и файлы .sb3 открыты!" : (currentLang === "en" ? "🔓 Teacher Mode: Solutions & .sb3 revealed!" : "🔓 O'qituvchi rejimi: Oltin yechimlar ochildi!");
+  } else {
+    toast.style.background = "#374151";
+    toast.style.color = "#E5E7EB";
+    toast.textContent = currentLang === "ru" ? "🔒 Решения скрыты от учеников" : (currentLang === "en" ? "🔒 Solutions hidden from students" : "🔒 Oltin yechimlar yashirildi");
+  }
+  toast.style.opacity = "1";
+  toast.style.transform = "translateY(0)";
+  setTimeout(function() {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(-10px)";
+  }, 2400);
+}
+
+// Lifecycle Init
+function initPresentation() {
+  checkTeacherSolutionMode();
+  var savedTheme = "light";
+  try { savedTheme = localStorage.getItem("target_theme") || "light"; } catch(e) {}
+  document.documentElement.setAttribute("data-theme", savedTheme);
+
+  var savedLang = "uz";
+  try {
+    var initParams = new URLSearchParams(window.location.search);
+    var initLang = initParams.get("lang");
+    savedLang = initLang || localStorage.getItem("target_lang") || "uz";
+  } catch(e) {}
+  setLang(savedLang);
+
+  var savedScale = 1.0;
+  try {
+    var rawScale = localStorage.getItem("target_scale");
+    if (rawScale) savedScale = parseFloat(rawScale);
+  } catch(e) {}
+  if (savedScale && !isNaN(savedScale) && savedScale >= MIN_SCALE && savedScale <= MAX_SCALE) {
+    setScale(savedScale);
+  } else {
+    setScale(1.0);
+  }
+
+  currentSlide = getSlideFromURL();
+  updateSlide(true);
+  syncSlideToURL(false);
+}
+
+if (document.readyState === "loading") {
+  window.addEventListener("DOMContentLoaded", initPresentation);
+} else {
+  initPresentation();
+}
+</script>
+</body>
+</html>

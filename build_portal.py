@@ -42,6 +42,7 @@ COHORTS = [
             "11-hafta": {"uz": "11-hafta: Agent xotirasi va Multi-Agent tizimlari", "ru": "11-неделя: Память агентов и мультиагентные системы", "en": "Week 11: Agent Memory & Multi-Agent Systems"},
             "12-hafta": {"uz": "12-hafta: Spec-Driven Vibecoding va AI API konveyeri", "ru": "12-неделя: Spec-Driven Vibecoding и AI-конвейер", "en": "Week 12: Spec-Driven Vibecoding & AI Pipelines"},
             "13-hafta": {"uz": "13-hafta: Design System, Tokenlar va Sifat Nazorati", "ru": "13-неделя: Дизайн-система, токены и контроль качества", "en": "Week 13: Design Systems, Tokens & Quality Gates"},
+            "14-hafta": {"uz": "14-hafta: Agentik Brauzing va Multi-Agent tizimlari", "ru": "14-неделя: Агентский браузинг и мультиагентные системы", "en": "Week 14: Agentic Browsing & Multi-Agent Systems"},
         }
     },
     {
@@ -71,6 +72,7 @@ COHORTS = [
             "11-hafta": {"uz": "11-hafta: Komponentlar va SPA arxitekturasi", "ru": "11-неделя: Компоненты и архитектура SPA", "en": "Week 11: Components & SPA Architecture"},
             "12-hafta": {"uz": "12-hafta: Spec-Driven Vibecoding va Micro-SaaS", "ru": "12-неделя: Spec-Driven Vibecoding и Micro-SaaS", "en": "Week 12: Spec-Driven Vibecoding & Micro-SaaS"},
             "13-hafta": {"uz": "13-hafta: PWA, Service Worker va Offline kesh", "ru": "13-неделя: PWA, Service Worker и офлайн-кэш", "en": "Week 13: PWA, Service Workers & Offline Cache"},
+            "14-hafta": {"uz": "14-hafta: NPM Ekotizimi va Xavfsizlik Auditi", "ru": "14-неделя: NPM-экосистема и аудит безопасности", "en": "Week 14: NPM Ecosystem & Security Audit"},
         }
     },
     {
@@ -100,6 +102,7 @@ COHORTS = [
             "11-hafta": {"uz": "11-hafta: Kamera, Fog of War va GTA 2D Cyber City", "ru": "11-неделя: Камера, туман войны и GTA 2D", "en": "Week 11: Camera, Fog of War & GTA 2D"},
             "12-hafta": {"uz": "12-hafta: Qurollar va O‘qlar Fizikasi: atan2 va traektoriya", "ru": "12-неделя: Физика оружия: atan2 и траектория", "en": "Week 12: Weapon & Projectile Physics"},
             "13-hafta": {"uz": "13-hafta: Kiber-Memory: Holat, Vaqt va Vibecoding", "ru": "13-неделя: Кибер-Мемори: состояние, время и вайбкодинг", "en": "Week 13: Cyber Memory, State & Vibecoding"},
+            "14-hafta": {"uz": "14-hafta: Pathfinding va Aqlli Dushman AI", "ru": "14-неделя: Поиск пути и умный вражеский ИИ", "en": "Week 14: Pathfinding & Smart Enemy AI"},
         }
     },
     {
@@ -127,6 +130,9 @@ COHORTS = [
             "8-hafta": {"uz": "8-hafta: Kiber-Qalqon Viktorinasi va Kiber-Bunker", "ru": "8-неделя: Кибер-Щит и Кибер-Бункер", "en": "Week 8: Cyber Shield Quiz & Cyber Bunker"},
             "10-hafta": {"uz": "10-hafta: Scratch 3.0 sehri va Target Jarvis", "ru": "10-неделя: Магия Scratch 3.0 и Target Jarvis", "en": "Week 10: Scratch 3.0 Magic & Target Jarvis"},
             "11-hafta": {"uz": "11-hafta: Takrorlanishlar va Aqlli Shartlar", "ru": "11-неделя: Циклы и умные условия", "en": "Week 11: Loops & Smart Conditions"},
+            "12-hafta": {"uz": "12-hafta: Vibecoding Mini-O'yin va Salon Buyurtma Kartasi", "ru": "12-неделя: Вайбкодинг мини-игры и карта заказа", "en": "Week 12: Vibecoding Mini-Games & Order Card"},
+            "13-hafta": {"uz": "13-hafta: Xabarlar, Hodisalar va Sehrli Kalit", "ru": "13-неделя: Сообщения, события и волшебный ключ", "en": "Week 13: Messages, Events & the Magic Key"},
+            "14-hafta": {"uz": "14-hafta: O'zgaruvchilar: Tangalar, HP va Taymer", "ru": "14-неделя: Переменные: монеты, HP и таймер", "en": "Week 14: Variables: Coins, HP & Timer"},
         }
     }
 ]
