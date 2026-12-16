@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-ru="Комната загадок: интерактивная лаборатория" data-en="Escape Room: Interactive Lab">Topishmoq Xonasi: interaktiv laboratoriya</title>
+<link rel="icon" href="../../../../assets/favicon.svg">
+<style>
+:root{
+  --bg:#f6f7fb; --panel:#ffffff; --ink:#14161d; --ink-2:#4b5061; --ink-3:#858b9c;
+  --rule:#e5e7ef; --accent:#5b5bd6; --accent-soft:#eeeeff; --accent-ink:#3f3fa8;
+  --green:#12855b; --green-soft:#e6f7f0; --red:#c0392b; --red-soft:#fdecea;
+  --amber:#a86b00; --amber-soft:#fff4dc; --shadow:0 8px 28px rgba(20,22,29,.08);
+  --radius:18px;
+}
+:root[data-theme="dark"]{
+  --bg:#0e1016; --panel:#171a23; --ink:#f2f3f7; --ink-2:#b9becd; --ink-3:#82889a;
+  --rule:#292d3a; --accent:#8f8fff; --accent-soft:#232344; --accent-ink:#c3c3ff;
+  --green:#4dd4a1; --green-soft:#163a2f; --red:#ff8a7a; --red-soft:#3b1f1c;
+  --amber:#ffc857; --amber-soft:#3a2d13; --shadow:0 10px 32px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; cursor:pointer}
+.app{max-width:1360px; margin:0 auto; padding:22px clamp(14px,2.4vw,34px) 40px}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* topbar */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:999px;box-shadow:var(--shadow)}
+.brand .mark{width:30px;height:30px;color:var(--accent)}
+.brand-name{font-weight:800;letter-spacing:.06em;font-size:12px;color:var(--ink)}
+h1{font-size:clamp(22px,3vw,36px);letter-spacing:-.02em;margin:0;flex:1 1 420px;line-height:1.15}
+.langs,.top-actions{display:flex;gap:6px;background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.lg{border:0;background:transparent;color:var(--ink-2);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;letter-spacing:.04em}
+.lg.on{background:var(--accent);color:#fff}
+.icon-btn{border:0;background:transparent;color:var(--ink-2);border-radius:999px;padding:7px 11px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.icon-btn:hover{background:var(--accent-soft);color:var(--accent-ink)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow)}
+.stat .k{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.stat .v{font-family:"JetBrains Mono",Consolas,monospace;font-size:22px;font-weight:700;margin-top:3px}
+.stat .v.warn{color:var(--red)}
+
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink-2);
+  border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:var(--shadow)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab .num{font-family:"JetBrains Mono",monospace;font-size:12px;opacity:.8}
+.tab .done{color:var(--green)}
+.tab.on .done{color:#d8fff0}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:18px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);padding:clamp(16px,2vw,26px);box-shadow:var(--shadow)}
+.card h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+.card .sub{color:var(--ink-2);margin:0 0 18px}
+.room-panel[hidden]{display:none}
+
+/* room scene */
+.scene{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0 18px}
+@media(max-width:640px){.scene{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.obj{border:1px solid var(--rule);background:var(--bg);border-radius:14px;padding:16px 8px;display:flex;flex-direction:column;
+  align-items:center;gap:8px;min-height:118px;transition:.15s;color:var(--ink-2)}
+.obj:hover{border-color:var(--accent);transform:translateY(-2px)}
+.obj .ico{width:30px;height:30px;color:var(--accent)}
+.obj .obj-name{font-size:12px;font-weight:700;text-align:center}
+.obj .digit{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:800;color:var(--green);min-height:24px}
+.obj.found{border-color:var(--green);background:var(--green-soft)}
+
+/* input row */
+.entry{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+input[type="text"]{font-family:"JetBrains Mono",Consolas,monospace;font-size:20px;letter-spacing:.24em;text-align:center;
+  border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;width:170px}
+input::placeholder{color:var(--ink-3);letter-spacing:.05em;font-size:13px}
+.btn{border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:11px;padding:10px 16px;
+  font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.good{background:var(--green);border-color:var(--green);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.msg.ok{display:block;background:var(--green-soft);color:var(--green)}
+.msg.bad{display:block;background:var(--red-soft);color:var(--red)}
+.msg.info{display:block;background:var(--accent-soft);color:var(--accent-ink)}
+
+/* switches */
+.switches{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 16px}
+.sw{border:1px solid var(--rule);border-radius:14px;padding:14px 20px;background:var(--bg);display:flex;align-items:center;gap:12px;font-weight:800;color:var(--ink-2)}
+.sw.on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.sw .dot{width:14px;height:14px;border-radius:50%;background:var(--ink-3)}
+.sw.on .dot{background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
+.expr{font-family:"JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:14px;
+  font-size:16px;letter-spacing:.04em;color:var(--ink)}
+.expr b{color:var(--green)}
+
+/* inventory */
+.inv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.item{border:1px solid var(--rule);background:var(--bg);border-radius:999px;padding:8px 13px;display:flex;align-items:center;gap:7px;
+  font-size:13px;font-weight:700;color:var(--ink-2)}
+.item .ico{width:16px;height:16px;color:var(--accent)}
+.item.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.hintbox{background:var(--amber-soft);border:1px solid var(--amber);color:var(--amber);border-radius:12px;padding:12px 14px;
+  font-weight:600;margin-top:12px;display:none}
+
+/* side */
+.side{display:flex;flex-direction:column;gap:18px}
+.side h3{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
+.log{list-style:none;margin:0;padding:0;max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.log li{font-size:13px;color:var(--ink-2);border-left:3px solid var(--accent);padding:5px 9px;background:var(--bg);border-radius:0 8px 8px 0}
+.log li.good{border-color:var(--green)}
+.log li.bad{border-color:var(--red)}
+.quests{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.quests li{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--ink-2)}
+.quests .ico{width:18px;height:18px;color:var(--ink-3);margin-top:1px}
+.quests li.done .ico{color:var(--green)}
+.quests li.done{color:var(--green);font-weight:700}
+
+/* footer */
+.footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--rule)}
+.score{margin-right:auto;font-weight:800;font-size:15px}
+.score b{font-family:"JetBrains Mono",monospace;font-size:24px;color:var(--accent)}
+
+/* toast + modal */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);
+  padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(8,10,16,.66);display:none;align-items:center;justify-content:center;padding:20px;z-index:70}
+.modal.on{display:flex}
+.cert{background:var(--panel);border:1px solid var(--rule);border-radius:22px;padding:clamp(24px,4vw,48px);max-width:620px;width:100%;text-align:center;box-shadow:var(--shadow)}
+.cert .seal{width:54px;height:54px;color:var(--accent);margin:0 auto 12px}
+.cert h2{font-size:clamp(24px,3.4vw,38px);margin:0 0 8px}
+.cert p{color:var(--ink-2);margin:6px 0}
+.cert .big-score{font-family:"JetBrains Mono",monospace;font-size:56px;font-weight:800;color:var(--accent);margin:12px 0}
+@media print{
+  body{background:#fff;color:#000}
+  .app,.toast,.modal .btn,.noprint{display:none !important}
+  .modal{position:static;background:none;display:block !important;padding:0}
+  .cert{border:2px solid #222;box-shadow:none;max-width:none}
+}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5V21.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></symbol>
+  <symbol id="i-vase" viewBox="0 0 24 24"><path d="M9 3h6l-1 4c4 2 5 6 3 10-1.5 3-9 3-10 0-2-4-1-8 3-10z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 10v4"/><path d="M6 10v4M10 10v4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 13v3h8v-3a7 7 0 0 0-4-13z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="m8.5 12-2 9 5.5-3 5.5 3-2-9"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <svg class="ico mark"><use href="#i-target"/></svg>
+      <span class="brand-name" data-ru="TARGET · ЛАБОРАТОРИЯ" data-en="TARGET · LABORATORY">TARGET · LABORATORIYA</span>
+    </div>
+    <h1 data-ru="Комната загадок: логические замки и инвентарь" data-en="Escape Room: Logic Locks and Inventory">Topishmoq Xonasi: mantiqiy qulflar va inventar</h1>
+    <div class="langs">
+      <button type="button" class="lg on" data-l="uz" data-ru="UZ" data-en="UZ">UZ</button>
+      <button type="button" class="lg" data-l="ru" data-ru="RU" data-en="RU">RU</button>
+      <button type="button" class="lg" data-l="en" data-ru="EN" data-en="EN">EN</button>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="themeBtn" data-ru="Тема" data-en="Theme" title="Mavzu" data-title-ru="Тема" data-title-en="Theme">
+        <svg class="ico"><use href="#i-bulb"/></svg><span data-i18n="theme">Mavzu</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k" data-ru="ВАҚТ" data-en="TIME">VAQT</div><div class="v" id="timeVal">05:00</div></div>
+    <div class="stat"><div class="k" data-ru="ЁРДАМ" data-en="HINTS">YORDAM</div><div class="v" id="hintVal">0 / 3</div></div>
+    <div class="stat"><div class="k" data-ru="ХАТОЛАР" data-en="MISTAKES">XATOLAR</div><div class="v" id="mistakeVal">0</div></div>
+    <div class="stat"><div class="k" data-ru="ХОНАЛАР" data-en="ROOMS">XONALAR</div><div class="v" id="roomVal">0 / 3</div></div>
+  </div>
+
+  <nav class="tabs" aria-label="Xonalar">
+    <button type="button" class="tab on" data-room="1" data-ru="1 · Кодовый замок" data-en="1 · Code lock">1 · Kod qulfi</button>
+    <button type="button" class="tab" data-room="2" data-ru="2 · Логический замок" data-en="2 · Logic lock">2 · Mantiq qulfi</button>
+    <button type="button" class="tab" data-room="3" data-ru="3 · Комбинация" data-en="3 · Combination">3 · Kombinatsiya</button>
+  </nav>
+
+  <div class="layout">
+    <div>
+      <!-- ROOM 1 -->
+      <section class="card room-panel" id="room1">
+        <h2 data-ru="Комната 1: кодовый замок" data-en="Room 1: Code lock">1-xona: kod qulfi</h2>
+        <p class="sub" data-ru="Нажмите на четыре объекта — каждый даёт цифру и предмет. Составьте код из найденных цифр."
+           data-en="Click all four objects — each reveals a digit and an item. Build the code from the digits.">To'rtta ob'ektga bosing — har biri bir raqam va buyum beradi. Topilgan raqamlardan kod tuzing.</p>
+        <div class="scene">
+          <button type="button" class="obj" data-clue="book" data-ru="Книга : 1" data-en="Book : 1">
+            <svg class="ico"><use href="#i-book"/></svg><span class="obj-name" data-i18n="obj_book">Kitob</span><span class="digit" id="d-book"></span></button>
+          <button type="button" class="obj" data-clue="clock" data-ru="Часы : 2" data-en="Clock : 2">
+            <svg class="ico"><use href="#i-clock"/></svg><span class="obj-name" data-i18n="obj_clock">Soat</span><span class="digit" id="d-clock"></span></button>
+          <button type="button" class="obj" data-clue="painting" data-ru="Картина : 3" data-en="Painting : 3">
+            <svg class="ico"><use href="#i-image"/></svg><span class="obj-name" data-i18n="obj_painting">Rasm</span><span class="digit" id="d-painting"></span></button>
+          <button type="button" class="obj" data-clue="vase" data-ru="Ваза : 4" data-en="Vase : 4">
+            <svg class="ico"><use href="#i-vase"/></svg><span class="obj-name" data-i18n="obj_vase">Vaza</span><span class="digit" id="d-vase"></span></button>
+        </div>
+        <div class="entry">
+          <input type="text" id="codeInput" maxlength="4" inputmode="numeric"
+                 placeholder="Kodni kiriting" data-placeholder-ru="Введите код" data-placeholder-en="Enter the code"
+                 aria-label="Kod">
+          <button type="button" class="btn primary" id="checkCode" data-ru="Проверить замок" data-en="Check lock">
+            <svg class="ico"><use href="#i-lock"/></svg><span data-i18n="check">Qulfni tekshirish</span></button>
+        </div>
+        <div class="msg" id="msg1"></div>
+        <div class="hintbox" id="hint1" data-ru="Порядок подсказок: книга, часы, картина, ваза → 1, 2, 3, 4."
+             data-en="Clue order: book, clock, painting, vase → 1, 2, 3, 4.">Isharalar tartibi: kitob, soat, rasm, vaza → 1, 2, 3, 4.</div>
+      </section>
+
+      <!-- ROOM 2 -->
+      <section class="card room-panel" id="room2" hidden>
+        <h2 data-ru="Комната 2: логический замок" data-en="Room 2: Logic lock">2-xona: mantiqiy qulf</h2>
+        <p class="sub" data-ru="Цель: A и B включены, C выключен. Условие — A && B && !C."
+           data-en="Goal: A and B are on, C is off. Condition — A && B && !C.">Maqsad: A va B yoqilgan, C esa o'chirilgan bo'lishi. Shart — A && B && !C.</p>
+        <div class="switches">
+          <button type="button" class="sw" data-sw="0" data-ru="A · включён" data-en="A · on">A</button>
+          <button type="button" class="sw" data-sw="1" data-ru="B · включён" data-en="B · on">B</button>
+          <button type="button" class="sw" data-sw="2" data-ru="C · включён" data-en="C · on">C</button>
+        </div>
+        <div class="expr" id="expr">A && B && !C</div>
+        <div class="entry" style="margin-top:16px">
+          <button type="button" class="btn primary" id="checkLogic" data-ru="Проверить замок" data-en="Check lock">
+            <svg class="ico"><use href="#i-lock"/></svg><span data-i18n="check">Qulfni tekshirish</span></button>
+        </div>
+        <div class="msg" id="msg2"></div>
+        <div class="hintbox" id="hint2" data-ru="Включите первые два переключателя, третий не трогайте."
+             data-en="Turn on the first two switches, leave the third untouched.">Birinchi ikki svichni yoqing, uchinchisiga tegmang.</div>
+      </section>
+
+      <!-- ROOM 3 -->
+      <section class="card room-panel" id="room3" hidden>
+        <h2 data-ru="Комната 3: замок-комбинация" data-en="Room 3: Combination lock">3-xona: kombinatsiya qulfi</h2>
+        <p class="sub" data-ru="Выберите два предмета в инвентаре и соедините их. Верная пара — ключ и батарея."
+           data-en="Select two items from inventory and combine them. The correct pair is key and battery.">Inventardan ikki buyum tanlang va ularni birlashtiring. To'g'ri juftlik — kalit va batareya.</p>
+        <div class="inv" id="invList"></div>
+        <div class="entry">
+          <button type="button" class="btn primary" id="checkCombo" data-ru="Соединить" data-en="Combine">
+            <svg class="ico"><use href="#i-gear"/></svg><span data-i18n="combine">Birlashtirish</span></button>
+        </div>
+        <div class="msg" id="msg3"></div>
+        <div class="hintbox" id="hint3" data-ru="Выберите ключ и батарею. Другие предметы не подходят."
+             data-en="Select the key and the battery. Other items do not fit the lock.">Kalit va batareyani tanlang. Boshqa buyumlar qulfga mos kelmaydi.</div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h3 data-ru="Инвентарь и подсказки" data-en="Inventory and clues">Inventar va isharalar</h3>
+        <div class="inv" id="sideInv"></div>
+        <ul class="log" id="logList"></ul>
+        <div class="entry" style="margin-top:12px">
+          <button type="button" class="btn" id="hintBtn" data-ru="Подсказка (15 с)" data-en="Hint (15 s)">
+            <svg class="ico"><use href="#i-bulb"/></svg><span data-i18n="hint">Yordam (15 s)</span></button>
+          <button type="button" class="btn ghost" id="startBtn" data-ru="Начать" data-en="Start">
+            <svg class="ico"><use href="#i-play"/></svg><span data-i18n="start">Boshlash</span></button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-ru="Список заданий" data-en="Mission checklist">Vazifalar ro'yxati</h3>
+        <ul class="quests" id="questList">
+          <li><svg class="ico"><use href="#i-lock"/></svg><span data-i18n="q1">Uch xonaning qulfini oching</span></li>
+          <li><svg class="ico"><use href="#i-lock"/></svg><span data-i18n="q2">Barcha isharalarni toping</span></li>
+          <li><svg class="ico"><use href="#i-lock"/></svg><span data-i18n="q3">Yordamsiz yakunlang</span></li>
+          <li><svg class="ico"><use href="#i-lock"/></svg><span data-i18n="q4">Xatosiz yakunlang</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer">
+    <div class="score"><span data-ru="Результат:" data-en="Score:">Natija:</span> <b id="scoreVal">10</b> / 10</div>
+    <button type="button" class="btn" id="exportBtn" data-ru="Скачать отчёт" data-en="Export report">
+      <svg class="ico"><use href="#i-download"/></svg><span data-i18n="export">Hisobotni yuklash</span></button>
+    <button type="button" class="btn good" id="certBtn" data-ru="Сертификат" data-en="Certificate">
+      <svg class="ico"><use href="#i-award"/></svg><span data-i18n="cert">Sertifikat</span></button>
+    <button type="button" class="btn" id="printBtn" data-ru="Печать" data-en="Print">
+      <svg class="ico"><use href="#i-print"/></svg><span data-i18n="print">Chop etish</span></button>
+    <button type="button" class="btn ghost" id="resetBtn" data-ru="Начать заново" data-en="Reset">
+      <svg class="ico"><use href="#i-reset"/></svg><span data-i18n="reset">Qayta boshlash</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="winModal">
+  <div class="cert">
+    <svg class="ico seal"><use href="#i-award"/></svg>
+    <h2 data-ru="Мастер комнаты загадок" data-en="Escape Room Master">Topishmoq ustasi</h2>
+    <p data-ru="Target International School · Лаборатория Вайбкодинга" data-en="Target International School · Vibecoding Lab">Target International School · Vibecoding laboratoriyasi</p>
+    <p data-ru="Три комнаты, три замка — все открыты." data-en="Three rooms, three locks — all opened.">Uch xona, uch qulf — barchasi ochildi.</p>
+    <div class="big-score" id="certScore">10 / 10</div>
+    <p data-ru="Подсказки:" data-en="Hints:">Yordamlar: <b id="certHints">0</b> · <span data-ru="Ошибки:" data-en="Mistakes:">Xatolar:</span> <b id="certMistakes">0</b></p>
+    <div class="entry" style="justify-content:center">
+      <button type="button" class="btn primary noprint" id="closeModal" data-ru="Закрыть" data-en="Close">Yopish</button>
+      <button type="button" class="btn noprint" id="certPrint" data-ru="Печать" data-en="Print">Chop etish</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TR = {
+    theme:{uz:"Mavzu",ru:"Тема",en:"Theme"},
+    check:{uz:"Qulfni tekshirish",ru:"Проверить замок",en:"Check lock"},
+    combine:{uz:"Birlashtirish",ru:"Соединить",en:"Combine"},
+    hint:{uz:"Yordam (15 s)",ru:"Подсказка (15 с)",en:"Hint (15 s)"},
+    start:{uz:"Boshlash",ru:"Начать",en:"Start"},
+    export:{uz:"Hisobotni yuklash",ru:"Скачать отчёт",en:"Export report"},
+    cert:{uz:"Sertifikat",ru:"Сертификат",en:"Certificate"},
+    print:{uz:"Chop etish",ru:"Печать",en:"Print"},
+    reset:{uz:"Qayta boshlash",ru:"Начать заново",en:"Reset"},
+    q1:{uz:"Uch xonaning qulfini oching",ru:"Открыть замки всех трёх комнат",en:"Open all three room locks"},
+    q2:{uz:"Barcha isharalarni toping",ru:"Найти все подсказки",en:"Find all clues"},
+    q3:{uz:"Yordamsiz yakunlang",ru:"Завершить без подсказок",en:"Finish without hints"},
+    q4:{uz:"Xatosiz yakunlang",ru:"Завершить без ошибок",en:"Finish without mistakes"},
+    obj_book:{uz:"Kitob",ru:"Книга",en:"Book"},
+    obj_clock:{uz:"Soat",ru:"Часы",en:"Clock"},
+    obj_painting:{uz:"Rasm",ru:"Картина",en:"Painting"},
+    obj_vase:{uz:"Vaza",ru:"Ваза",en:"Vase"},
+    item_key:{uz:"Kalit",ru:"Ключ",en:"Key"},
+    item_battery:{uz:"Batareya",ru:"Батарея",en:"Battery"},
+    item_gear:{uz:"Shesterenka",ru:"Шестерёнка",en:"Gear"},
+    item_note:{uz:"Xat",ru:"Записка",en:"Note"},
+    log_start:{uz:"O'yin boshlandi.",ru:"Игра началась.",en:"Game started."},
+    log_clue:{uz:"Ishara topildi:",ru:"Найдена подсказка:",en:"Clue found:"},
+    log_wrong:{uz:"Noto'g'ri urinish.",ru:"Неверная попытка.",en:"Wrong attempt."},
+    log_open:{uz:"Qulf ochildi!",ru:"Замок открыт!",en:"Lock opened!"},
+    log_hint:{uz:"Yordam ishlatildi.",ru:"Использована подсказка.",en:"Hint used."},
+    log_time:{uz:"Vaqt tugadi.",ru:"Время истекло.",en:"Time is up."},
+    log_win:{uz:"Barcha xonalar ochildi!",ru:"Все комнаты открыты!",en:"All rooms opened!"},
+    toast_code:{uz:"Avval barcha isharalarni toping.",ru:"Сначала найдите все подсказки.",en:"Find all clues first."},
+    toast_hint:{uz:"Yordam limiti tugadi.",ru:"Лимит подсказок исчерпан.",en:"Hint limit reached."},
+    toast_export:{uz:"Hisobot yuklab olindi.",ru:"Отчёт скачан.",en:"Report downloaded."},
+    toast_saved:{uz:"Holat saqlandi.",ru:"Состояние сохранено.",en:"State saved."},
+    toast_reset:{uz:"Qayta boshlandi.",ru:"Начато заново.",en:"Reset complete."},
+    sw_on:{uz:"yoqilgan",ru:"включён",en:"on"},
+    sw_off:{uz:"o'chirilgan",ru:"выключен",en:"off"}
+  };
+
+  var LANG = localStorage.getItem("target_lang") || "uz";
+  if (!TR[LANG]) LANG = "uz";
+  var KEY = "topishmoq_state_v1";
+
+  function defState(){
+    return {
+      rooms:[
+        {id:1,type:"code",state:"LOCKED",digits:[]},
+        {id:2,type:"logic",state:"LOCKED",switches:[false,false,false]},
+        {id:3,type:"combo",state:"LOCKED",selected:[]}
+      ],
+      inventory:[], timeLeft:300, hintsUsed:0, mistakes:0,
+      current:1, started:false, solved:false, log:[]
+    };
+  }
+
+  var S;
+  try{
+    var raw = localStorage.getItem(KEY);
+    S = raw ? JSON.parse(raw) : defState();
+    if(!S || !S.rooms || S.rooms.length !== 3) S = defState();
+  }catch(err){ S = defState(); }
+
+  function texts(key, lang){ return TR[key] ? (TR[key][lang] || TR[key].uz) : key; }
+  function tr(key){ return texts(key, LANG); }
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  function toast(msg){ var el=$("toast"); el.textContent=msg; el.classList.add("show"); setTimeout(function(){el.classList.remove("show");},2200); }
+  function addLog(kind,text){ S.log.unshift({t:text,k:kind}); if(S.log.length>18) S.log.pop(); save(); renderLog(); }
+  function openCount(){ return S.rooms.filter(function(r){return r.state==="UNLOCKED";}).length; }
+  function score(){ return Math.max(0, 10 - S.hintsUsed - Math.floor(S.mistakes/2)); }
+
+  function fmt(sec){ var m=Math.floor(sec/60), s=sec%60; return (m<10?"0":"")+m+":"+(s<10?"0":"")+s; }
+
+  function render(){
+    $("timeVal").textContent = fmt(S.timeLeft);
+    $("timeVal").className = "v" + (S.timeLeft<=30 ? " warn" : "");
+    $("hintVal").textContent = S.hintsUsed + " / 3";
+    $("mistakeVal").textContent = S.mistakes;
+    $("roomVal").textContent = openCount() + " / 3";
+    $("scoreVal").textContent = score();
+
+    document.querySelectorAll(".tab").forEach(function(b){
+      b.classList.toggle("on", Number(b.dataset.room)===S.current);
+      var n=Number(b.dataset.room), r=S.rooms[n-1];
+      var d=b.querySelector(".done");
+      if(r.state==="UNLOCKED"){
+        if(!d){ d=document.createElementNS("http://www.w3.org/2000/svg","svg"); d.setAttribute("class","ico done");
+          var u=document.createElementNS("http://www.w3.org/2000/svg","use"); u.setAttribute("href","#i-check"); d.appendChild(u); b.appendChild(d); }
+      } else if(d){ d.remove(); }
+    });
+    ["1","2","3"].forEach(function(n){ $("room"+n).hidden = (Number(n)!==S.current); });
+
+    ["book","clock","painting","vase"].forEach(function(k){
+      var el=$("d-"+k), on=S.rooms[0].digits.indexOf(k)>=0;
+      el.textContent = on ? ({book:"1",clock:"2",painting:"3",vase:"4"})[k] : "";
+      el.parentNode.classList.toggle("found",on);
+    });
+
+    document.querySelectorAll(".sw").forEach(function(b,i){
+      var on=S.rooms[1].switches[i];
+      b.classList.toggle("on",on);
+      b.textContent = b.textContent.replace(/[^A-C]/g,"") + " · " + tr(on?"sw_on":"sw_off");
+    });
+    $("expr").innerHTML = "A=" + (S.rooms[1].switches[0]?"1":"0") + " &nbsp;&&&nbsp; B=" + (S.rooms[1].switches[1]?"1":"0") +
+      " &nbsp;&&&nbsp; !C=" + (S.rooms[1].switches[2]?"0":"1");
+
+    var items = S.inventory.map(function(k){
+      var sel=S.rooms[2].selected.indexOf(k)>=0;
+      var label=tr("item_"+k);
+      return '<button type="button" class="item'+(sel?' sel':'')+'" data-item="'+k+'">'+
+             '<svg class="ico"><use href="#i-'+k+'"/></svg>'+esc(label)+'</button>';
+    }).join("");
+    $("invList").innerHTML = items || '<span class="obj-name" data-i18n="emptyInv"></span>';
+    $("sideInv").innerHTML = items || '<span class="obj-name" data-i18n="emptyInv"></span>';
+
+    document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = tr(el.dataset.i18n); });
+
+    var qs=[openCount()===3, S.rooms[0].digits.length===4, S.solved&&S.hintsUsed===0, S.solved&&S.mistakes===0];
+    Array.prototype.forEach.call($("questList").children,function(li,i){
+      li.classList.toggle("done",qs[i]);
+      var u=li.querySelector("use");
+      if(u) u.setAttribute("href", qs[i] ? "#i-check" : "#i-lock");
+    });
+
+    [1,2,3].forEach(function(n){ var h=$("hint"+n); if(h) h.classList.remove("show"); });
+    renderLog();
+  }
+
+  function renderLog(){
+    $("logList").innerHTML = S.log.slice(0,8).map(function(x){
+      return '<li class="'+x.k+'">'+esc(x.t)+'</li>';
+    }).join("") || '<li data-i18n="logEmpty"></li>';
+    document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = tr(el.dataset.i18n); });
+  }
+
+  function msg(id, kind, text){
+    var el=$(id); el.className="msg "+kind; el.textContent=text;
+    setTimeout(function(){ if(el.textContent===text){ el.className="msg"; } },3600);
+  }
+
+  function start(){ if(!S.started){ S.started=true; addLog("good",tr("log_start")); } }
+
+  var timer=setInterval(function(){
+    if(!S.started||S.solved) return;
+    S.timeLeft=Math.max(0,S.timeLeft-1);
+    if(S.timeLeft===0){ addLog("bad",tr("log_time")); finish(false); return; }
+    save(); render();
+  },1000);
+
+  function finish(win){
+    S.solved=true; save(); render();
+    if(win){
+      $("certScore").textContent=score()+" / 10";
+      $("certHints").textContent=S.hintsUsed;
+      $("certMistakes").textContent=S.mistakes;
+      $("winModal").classList.add("on");
+    }
+  }
+
+  function unlockRoom(idx){
+    if(S.rooms[idx].state==="UNLOCKED") return;
+    S.rooms[idx].state="UNLOCKED";
+    addLog("good",tr("log_open"));
+    if(idx<2){ S.current=idx+2; }
+    if(openCount()===3){ addLog("good",tr("log_win")); finish(true); }
+    else { render(); }
+  }
+
+  function wrong(){
+    S.mistakes++; addLog("bad",tr("log_wrong")); save(); render();
+  }
+
+  document.querySelectorAll(".tab").forEach(function(b){
+    b.addEventListener("click",function(){ S.current=Number(b.dataset.room); save(); render(); });
+  });
+
+  document.querySelectorAll(".obj").forEach(function(b){
+    b.addEventListener("click",function(){
+      start();
+      var k=b.dataset.clue;
+      if(S.rooms[0].digits.indexOf(k)<0){
+        S.rooms[0].digits.push(k);
+        var items={book:"key",clock:"battery",painting:"gear",vase:"note"};
+        if(S.inventory.indexOf(items[k])<0) S.inventory.push(items[k]);
+        addLog("good",tr("log_clue")+" "+k);
+        if(S.rooms[0].digits.length===4) S.rooms[0].state="CLUE_FOUND";
+        save(); render();
+      }
+    });
+  });
+
+  $("checkCode").addEventListener("click",function(){
+    start();
+    if(S.rooms[0].digits.length<4){ msg("msg1","info",tr("toast_code")); return; }
+    var v=$("codeInput").value.trim();
+    if(v==="1234"){ msg("msg1","ok",tr("log_open")); unlockRoom(0); }
+    else { wrong(); msg("msg1","bad",tr("log_wrong")); }
+  });
+
+  document.querySelectorAll(".sw").forEach(function(b){
+    b.addEventListener("click",function(){
+      start(); var i=Number(b.dataset.sw); S.rooms[1].switches[i]=!S.rooms[1].switches[i]; save(); render();
+    });
+  });
+
+  $("checkLogic").addEventListener("click",function(){
+    start(); var w=S.rooms[1].switches;
+    if(w[0] && w[1] && !w[2]){ msg("msg2","ok",tr("log_open")); unlockRoom(1); }
+    else { wrong(); msg("msg2","bad",tr("log_wrong")); }
+  });
+
+  $("invList").addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-item]"); if(!b) return;
+    start(); var k=b.dataset.item, sel=S.rooms[2].selected;
+    var i=sel.indexOf(k);
+    if(i>=0) sel.splice(i,1); else sel.push(k);
+    save(); render();
+  });
+
+  $("checkCombo").addEventListener("click",function(){
+    start(); var sel=S.rooms[2].selected;
+    if(sel.indexOf("key")>=0 && sel.indexOf("battery")>=0){ msg("msg3","ok",tr("log_open")); unlockRoom(2); }
+    else { wrong(); msg("msg3","bad",tr("log_wrong")); }
+  });
+
+  $("hintBtn").addEventListener("click",function(){
+    start();
+    if(S.hintsUsed>=3){ toast(tr("toast_hint")); return; }
+    S.hintsUsed++; S.timeLeft=Math.max(0,S.timeLeft-15);
+    addLog("bad",tr("log_hint"));
+    $("hint"+S.current).classList.add("show");
+    save(); render();
+  });
+
+  $("startBtn").addEventListener("click",function(){ start(); render(); toast(tr("log_start")); });
+
+  $("exportBtn").addEventListener("click",function(){
+    var report={
+      lesson:"Topishmoq Xonasi: Mantiqiy Qulflar va Inventar Tizimi",
+      rooms:S.rooms.map(function(r){ return {id:r.id,type:r.type,state:r.state}; }),
+      inventory:S.inventory, timeLeft:S.timeLeft, hintsUsed:S.hintsUsed,
+      mistakes:S.mistakes, score:score(), completed:S.solved,
+      generatedAt:new Date().toISOString()
+    };
+    var blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download="topishmoq_hisoboti.json"; document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    toast(tr("toast_export"));
+  });
+
+  $("certBtn").addEventListener("click",function(){
+    $("certScore").textContent=score()+" / 10";
+    $("certHints").textContent=S.hintsUsed; $("certMistakes").textContent=S.mistakes;
+    $("winModal").classList.add("on");
+  });
+  $("closeModal").addEventListener("click",function(){ $("winModal").classList.remove("on"); });
+  $("certPrint").addEventListener("click",function(){ window.print(); });
+  $("printBtn").addEventListener("click",function(){ window.print(); });
+
+  $("resetBtn").addEventListener("click",function(){
+    S=defState(); save(); render(); toast(tr("toast_reset"));
+  });
+
+  $("themeBtn").addEventListener("click",function(){
+    var cur=document.documentElement.getAttribute("data-theme")||"light";
+    var next=cur==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",next);
+    localStorage.setItem("target_theme",next);
+  });
+
+  function setLang(l){
+    LANG=l; localStorage.setItem("target_lang",l);
+    document.querySelectorAll(".lg").forEach(function(b){ b.classList.toggle("on", b.dataset.l===l); });
+    document.querySelectorAll("[data-ru],[data-en]").forEach(function(el){
+      if(el.tagName==="INPUT"){ el.placeholder = (l==="uz") ? (el.getAttribute("data-placeholder-uz-orig")||el.placeholder) : (el.getAttribute("data-"+l)||el.placeholder); }
+      else {
+        if(!el.hasAttribute("data-uz-orig")) el.setAttribute("data-uz-orig",el.innerHTML);
+        el.innerHTML = (l==="uz") ? el.getAttribute("data-uz-orig") : (el.getAttribute("data-"+l)||el.getAttribute("data-uz-orig"));
+      }
+    });
+    render();
+  }
+  document.querySelectorAll(".lg").forEach(function(b){ b.addEventListener("click",function(){ setLang(b.dataset.l); }); });
+
+  /* boot */
+  var savedTheme=localStorage.getItem("target_theme");
+  if(savedTheme) document.documentElement.setAttribute("data-theme",savedTheme);
+  else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.setAttribute("data-theme","dark");
+
+  document.querySelectorAll("input[data-placeholder-ru], input[data-placeholder-en]").forEach(function(el){
+    el.setAttribute("data-placeholder-uz-orig",el.placeholder);
+  });
+  setLang(LANG);
+})();
+</script>
+</body>
+</html>
