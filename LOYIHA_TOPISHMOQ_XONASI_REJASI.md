@@ -1,9 +1,8 @@
-# Loyiha Tavsifi — "Topishmoq Xonasi" (5–6 va 7–8-sinf)
+# Loyiha G'oyasi — "Topishmoq Xonasi" (35-dars, 5–6-sinf)
 
 **Dars nomi:** Topishmoq Xonasi: Mantiqiy Qulflar va Inventar Tizimi
-**Kohortlar:** 5–6-sinf (35-dars) va 7–8-sinf (40-dars)
-**Hafta:** 15-hafta · **Format:** 80 daqiqalik juftlik darsi
-**Qiyinlik:** Ikkala kohort uchun bir xil
+**Kohorta:** 5–6-sinf · **Dars:** 35-dars · **Hafta:** 15-hafta
+**Format:** 80 daqiqalik juftlik darsi
 
 ---
 
@@ -11,7 +10,7 @@
 
 O'quvchilar o'zining kichik topishmoq xonasini yaratadi. Uch xona, uch xil qulf va yashirin isharalar orqali o'yinchi bosqichma-bosqich oldinga siljiydi. Har bir xona o'ziga xos qiyinchilikka ega: birinchida raqamli kod, ikinchida mantiqiy shart, uchinchida esa topilgan buyumlarni birlashtirish talab qilinadi.
 
-Loyiha o'quvchilarga AI yordamida o'z g'oyasini ishlaydigan o'yinga aylantirishni o'rgatadi. Bu vibecodingning asosiy mohiyati: aniq tavsif berish, natijani tekshirish va yaxshilash.
+Loyiha o'quvchilarga AI yordamida o'z g'oyasini o'yin shakliga aylantirishni o'rgatadi: aniq tavsif berish, natijani tekshirish va yaxshilash.
 
 ## O'quv maqsadi
 
@@ -21,8 +20,8 @@ Loyiha o'quvchilarga AI yordamida o'z g'oyasini ishlaydigan o'yinga aylantirishn
 
 ## Kutiladigan natija
 
-Har bir o'quvchi uch xonadan iborat, tugallangan topishmoq o'yiniga ega bo'ladi. O'yin qoidalari, isharalar va yakunlash sharti aniq tushuntiriladi. Dars oxirida qisqa namoyish va o'zaro baholash o'tkaziladi.
+Har bir o'quvchi uch xonadan iborat tugallangan topishmoq o'yini g'oyasiga ega bo'ladi. O'yin qoidalari, isharalar va yakunlash sharti og'zaki tushuntiriladi. Dars oxirida qisqa namoyish va o'zaro baholash o'tkaziladi.
 
 ---
 
-*Bu fayl faqat loyiha tavsifi. Texnik hujjatlar va dars fayllari yaratilmagan.*
+*Bu fayl faqat dars g'oyasi. Texnik hujjatlar va dars fayllari yaratilmagan.*

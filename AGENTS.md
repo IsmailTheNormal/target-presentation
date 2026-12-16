@@ -325,10 +325,9 @@ Bular real xatolar, allaqachon tuzatilgan. Yangi sahifada takrorlanmasin:
 | 39 | 7-8-sinf | 14 | Aqlli Dushman va Pathfinding: BFS / A* Labirint Dvigateli | ✅ tayyor |
 | 35 | 10-11-sinf | 14 | Multi-Agent Tizimlari: Supervisor va Worker Naqshlari | ✅ tayyor |
 | 35 | 5-6-sinf | 15 | Topishmoq Xonasi: Mantiqiy Qulflar va Inventar Tizimi | 📋 g'oya |
-| 40 | 7-8-sinf | 15 | Topishmoq Xonasi: Mantiqiy Qulflar va Inventar Tizimi | 📋 g'oya |
 | 01 (Exp) | 10-11 / Senior | Tajribaviy | Kompyuter Asosiy Xotirasi: RAM, ROM, EPROM, DRAM, VRAM va Xotira Arxitekturasi (Floating Glassmorphism UI & Academic Reference Style) | ✅ tayyor |
 
-> - **15-Hafta Loyiha G'oyasi (5–6 va 7–8-sinf):** Ikkala kohort uchun bir xil loyiha tavsifi — **«Topishmoq Xonasi: Mantiqiy Qulflar va Inventar Tizimi»**. O'quvchilar uch xona, uch xil qulf va isharalar asosida o'zining kichik topishmoq o'yinini yaratadi; 80 daqiqalik juftlik darsi sifatida o'tiladi. Qisqa tavsif: `LOYIHA_TOPISHMOQ_XONASI_REJASI.md`. Holat: 📋 g'oya (faqat tavsif, texnik fayllar yo'q).
+> - **35-dars (5–6-sinf) Loyiha G'oyasi:** **«Topishmoq Xonasi: Mantiqiy Qulflar va Inventar Tizimi»** — o'quvchilar uch xona, uch xil qulf va isharalar asosida o'zining kichik topishmoq o'yini g'oyasini ishlab chiqadi; 80 daqiqalik juftlik darsi sifatida o'tiladi. Qisqa tavsif: `LOYIHA_TOPISHMOQ_XONASI_REJASI.md`. Holat: 📋 g'oya (faqat tavsif, texnik fayllar yo'q).
 >
 > - **2-Chorak Start (10-Hafta Barcha 4 Kohorta — Agentik Dasturlash va Avtonom Tizimlar):** Yangi chorak barcha sinflar uchun to'liq parallel ishlab chiqildi:
 >   - **10–11-sinf (10-hafta 25-dars AI Agentlar Paradigmasi va ReAct Tsikli):** Thought-Action-Observation zanjiri (Yao et al., 2022), Deterministic vs Agentic taqqoslash, JSON Schema vosita argumentlari, Max Iterations & Loop Guard xavfsizligi, Human-in-the-Loop (HITL), Evals & Traceability. 12 slaydli prezentatsiya (`prezentatsiya.html`), 2 betlik A4 varaqa (`varaqa.html`), interaktiv uy vazifasi (`vazifa.html`), o'qituvchi qo'llanmasi (`TEACHER_READING.md`) va jonli ReAct Agent Simulyatori (`simulator/index.html`).
